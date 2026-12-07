@@ -1,0 +1,79 @@
+name: Continuous Integration Build (Windows, Visual Studio 2022)
+
+# Build the mtea title's SpinnerActor with its Visual Studio 2022 project,
+# against the newest Windows build of mle-parts. Only the Release
+# configuration is built: the upstream artifacts have only Release libraries.
+#
+# Only SpinnerActor is built. The mtea project of the same solution is the old
+# Brender title and needs the Brender SDK, and NullTitle is missing its
+# sources.
+on:
+  workflow_dispatch:  # Allow manual triggers
+  push:
+    branches: [ "master" ]
+
+env:
+  # The project looks for the Magic Lantern libraries and headers in
+  # %MLE_ROOT%.
+  MLE_ROOT: C:\opt\MagicLantern
+  # The project looks for Coin in %COINDIR%\include and %COINDIR%\lib.
+  COINDIR: ${{ github.workspace }}\inventor
+
+jobs:
+  windows-build:
+    name: Windows Build
+    # GitHub does not offer a "Windows 11" runner image; windows-2022 has
+    # Visual Studio 2022 (v143 toolset) preinstalled.
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # The property headers (3dmodelp.h and the others) that the actors
+      # include: the Windows build of mle-parts installs them only in its
+      # installer, so they are copied from the mle-parts sources.
+      - name: Checkout the mle-parts property headers
+        uses: actions/checkout@v4
+        with:
+          repository: magic-lantern-studio/mle-parts
+          path: mle-parts
+          sparse-checkout: Parts/props/common/include
+
+      - name: Add msbuild to Path
+        uses: microsoft/setup-msbuild@v2
+        with:
+          msbuild-architecture: x64
+
+      # The newest mle-parts actors artifact has the mle-core-mlert,
+      # mle-core-dpp, mle-core-dwp, mle-core-math and mle-core-util libraries
+      # and headers, and all the parts (the actor links the 3D role and the
+      # media references). The third-party artifact of the same build has
+      # Coin (in inventor).
+      - name: Download mle-parts artifacts
+        shell: cmd
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir %MLE_ROOT%
+          gh run download --repo magic-lantern-studio/mle-parts --name mle-parts-actors-windows-Release --dir %MLE_ROOT%
+          if errorlevel 1 exit /b 1
+          gh run download --repo magic-lantern-studio/mle-parts --name third-party-windows-2022 --dir .
+          if errorlevel 1 exit /b 1
+          xcopy /I /Y /Q mle-parts\Parts\props\common\include\mle\*.h %MLE_ROOT%\include\mle
+          if errorlevel 1 exit /b 1
+          dir %MLE_ROOT%\lib64\rehearsal
+          dir %COINDIR%\lib
+
+      - name: Build Release with msbuild
+        shell: cmd
+        run: |
+          cd Titles\mtea\build\msvc17
+          msbuild SpinnerActor.vcxproj /p:Configuration=Release /p:Platform=x64
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mle-titles-windows-Release
+          path: Titles/mtea/build/msvc17/x64/Release/SpinnerActor.dll
+          if-no-files-found: error

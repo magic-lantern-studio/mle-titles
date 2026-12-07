@@ -8,7 +8,6 @@ helloWorld_LDADD = \
     $(MLE_ROOT)/lib/mle/rehearsal/Mle2dSet.so \
     $(MLE_ROOT)/lib/mle/rehearsal/Mle3dRole.so \
     $(MLE_ROOT)/lib/mle/rehearsal/Mle2dRole.so \
-    $(MLE_ROOT)/lib/mle/rehearsal/libivroles.so \
     $(MLE_ROOT)/lib/mle/rehearsal/Mle3dColorMapMediaRef.so \
     $(MLE_ROOT)/lib/mle/rehearsal/Mle3dTextureMapMediaRef.so \
     $(MLE_ROOT)/lib/mle/rehearsal/Mle3dModelMediaRef.so \
