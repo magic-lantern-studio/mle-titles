@@ -1,0 +1,85 @@
+name: Continuous Integration Build (Ubuntu 24.04)
+
+on:
+  workflow_dispatch:  # Allow manual triggers
+  push:
+    branches: [ "master" ]
+
+env:
+  MLE_ROOT: ${{ github.workspace }}/MagicLantern
+  # Coin and SoXt, from the mle-parts third-party artifact.
+  COIN_ROOT: ${{ github.workspace }}/coin_install
+  SOXT_ROOT: ${{ github.workspace }}/soxt_install
+
+jobs:
+  ubuntu-build:
+    name: Ubuntu 24.04 Build (${{ matrix.build_type }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        build_type: [ Release, Debug ]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # The X11, Motif and FreeImage libraries that the parts, Coin and SoXt
+      # need when a title is linked, and Python and zlib for the mastering
+      # tools.
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake freeglut3-dev libfreeimage-dev \
+            libx11-dev libxt-dev libxmu-dev libxi-dev libxpm-dev libmotif-dev \
+            python3-dev zlib1g-dev rsync
+
+      # The newest mle-parts actors artifact has the mle-core-mlert,
+      # mle-core-dpp (with the mastering tools), mle-core-dwp, mle-core-math
+      # and mle-core-util libraries and headers, and all the parts. The Coin
+      # and SoXt of the same build are in the third-party artifact. The
+      # mle-loaders artifact has the loaders, but also its own, possibly
+      # older, copy of the core libraries and the parts up to the sets: only
+      # the files that are not there yet are added.
+      - name: Download mle-parts and mle-loaders artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download \
+            --repo magic-lantern-studio/mle-parts \
+            --name mle-parts-actors-ubuntu-24.04-${{ matrix.build_type }} \
+            --dir "$MLE_ROOT"
+          gh run download \
+            --repo magic-lantern-studio/mle-parts \
+            --name coin-soxt-ubuntu-24.04 \
+            --dir .
+          gh run download \
+            --repo magic-lantern-studio/mle-loaders \
+            --name mle-loaders-ubuntu-24.04-${{ matrix.build_type }} \
+            --dir loaders
+          rsync -a --ignore-existing loaders/ "$MLE_ROOT"/
+          ls -R "$MLE_ROOT/lib" "$MLE_ROOT/bin"
+
+      # The rehearsal HelloWorld title and the runtime Null title, whose
+      # sources and Digital Playprint are made by the mastering tools.
+      - name: Build and install the titles
+        run: |
+          set -e
+          cmake -S Titles/helloWorld/rehearsal/build/linux/HelloWorld -B build/helloWorld -G "Unix Makefiles" \
+            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+            -DCMAKE_INSTALL_PREFIX="$MLE_ROOT" \
+            -DCMAKE_PREFIX_PATH="$MLE_ROOT;$COIN_ROOT;$SOXT_ROOT"
+          cmake --build build/helloWorld --parallel 4
+          cmake --install build/helloWorld
+          cmake -S Titles/null/linux/null -B build/null -G "Unix Makefiles" \
+            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+            -DCMAKE_INSTALL_PREFIX="$MLE_ROOT" \
+            -DCMAKE_PREFIX_PATH="$MLE_ROOT;$COIN_ROOT;$SOXT_ROOT"
+          cmake --build build/null --parallel 4
+          cmake --install build/null
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mle-titles-ubuntu-24.04-${{ matrix.build_type }}
+          path: ${{ env.MLE_ROOT }}
