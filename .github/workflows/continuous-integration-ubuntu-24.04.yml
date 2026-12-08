@@ -58,6 +58,8 @@ jobs:
             --name mle-loaders-ubuntu-24.04-${{ matrix.build_type }} \
             --dir loaders
           rsync -a --ignore-existing loaders/ "$MLE_ROOT"/
+          # An artifact does not keep the executable bit of the mastering tools.
+          chmod +x "$MLE_ROOT"/bin/gen*
           ls -R "$MLE_ROOT/lib" "$MLE_ROOT/bin"
 
       # The rehearsal HelloWorld title and the runtime Null title, whose
