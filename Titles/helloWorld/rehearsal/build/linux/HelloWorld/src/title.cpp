@@ -54,6 +54,7 @@
 
 // Include Magic Lantern Runtime Engine header files.
 #include "mle/MleLoad.h"
+#include "mle/mlLoaders.h"
 #include "mle/MleDirector.h"
 #include "mle/MleScheduler.h"
 #include "mle/MleEventDispatcher.h"
@@ -81,6 +82,9 @@ static MleDwpItem *g_workprint;
 // Initialize the HelloWorld title environment.
 MlBoolean initEnv(int argc, void **argv)
 {
+    // The Runtime Engine has no loaders of its own.
+    mlLoadersInit();
+
 	MleEventEntry *eventTable;
 	long numEvents;
 	void *(*initTitle)(void);

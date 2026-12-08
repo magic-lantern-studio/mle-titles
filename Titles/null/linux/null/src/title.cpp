@@ -56,6 +56,7 @@
 #include <mle/MleEventDispatcher.h>
 #include <mle/MleScheduler.h>
 #include <mle/MleLoad.h>
+#include "mle/mlLoaders.h"
 #include <mle/mlPlatformData.h>
 #include <mle/ivstage.h>
 
@@ -124,6 +125,9 @@ static MleEventDispatcher *initEventMgr(MleEventEntry *eventTable, int numEvents
 // Initialize title environment.
 MlBoolean initEnv(int argc, void **argv)
 {
+    // The Runtime Engine has no loaders of its own.
+    mlLoadersInit();
+
     MleEventEntry *eventTable;
     int *numEvents;
     void *(*initTitle)(void);

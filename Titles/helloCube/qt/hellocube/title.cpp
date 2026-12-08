@@ -59,6 +59,7 @@
 #include "mle/MleEventDispatcher.h"
 #include "mle/MleScheduler.h"
 #include "mle/MleLoad.h"
+#include "mle/mlLoaders.h"
 
 // Include Digital Workprint header files.
 #include "mle/Dwp.h"
@@ -119,6 +120,9 @@ initPlatform()
 
 MlBoolean initEnv(int argc, void **argv)
 {
+    // The Runtime Engine has no loaders of its own.
+    mlLoadersInit();
+
     MleEventEntry *eventTable;
     int numEvents;
     void *(*initTitle)(void);
