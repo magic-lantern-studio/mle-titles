@@ -131,10 +131,10 @@ CubeSet::CubeSet(void)
 	m_lightRot->rotation.setValue(getCamera()->orientation.getValue());
 
 	// Add a sensor on camera so headlight points same dir as camera.
-	SoFieldSensor *sensor =
+	m_cameraSensor =
 	    new SoFieldSensor((SoSensorCB *) cameraCB, this);
-	sensor->attach(&getCamera()->orientation);
-	sensor->setPriority(0);
+	m_cameraSensor->attach(&getCamera()->orientation);
+	m_cameraSensor->setPriority(0);
 #endif
 
 	// Attach the Set scene graph to the stage
@@ -145,7 +145,14 @@ CubeSet::CubeSet(void)
 
 CubeSet::~CubeSet(void)
 {
-    // Do nothing extra.
+    // Leave the stage, and let go of the scene graph and of the sensor on its
+    // camera. A role that is deleted later still removes itself from the root.
+    if (MleStage::g_theStage)
+        MleStage::g_theStage->removeSet(this);
+#ifdef MLE_DIGITAL_WORKPRINT
+    delete m_cameraSensor;
+#endif /* MLE_DIGITAL_WORKPRINT */
+    m_root->unref();
 }
 
 void

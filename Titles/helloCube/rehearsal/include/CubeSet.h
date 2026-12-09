@@ -124,6 +124,9 @@ class SHAPESET_API CubeSet : public MleSet
 
     static void cameraCB(CubeSet *set, SoFieldSensor *);
 
+    // The sensor on the camera, which moves the light.
+    SoFieldSensor *m_cameraSensor;
+
 #endif /* MLE_DIGITAL_WORKPRINT */
 
 };

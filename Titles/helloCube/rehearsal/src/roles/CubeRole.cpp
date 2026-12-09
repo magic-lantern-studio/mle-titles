@@ -75,6 +75,7 @@ CubeRole::CubeRole(MleActor *actor)
 	// init() is called.) Mle3dRole makes the root, with a transform as its first child.
 	m_cube = new SoCube();
 	m_material = new SoMaterial();
+	m_material->diffuseColor.setValue(m_red, m_green, m_blue);
 	m_root->addChild(m_material);
 	m_root->addChild(m_cube);
 #endif /* MLE_DIGITAL_WORKPRINT */

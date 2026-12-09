@@ -325,6 +325,19 @@ CubeStage::addSet(void (*render)(MleSet *),MleSet *set)
     return NULL;
 }
 
+// This takes a set out of the stage.
+void
+CubeStage::removeSet(MleSet *set)
+{
+    MLE_ASSERT(set);
+
+    if (set->isa("CubeSet")) {
+        int child = m_sets->findChild(CubeSet::cast(set)->getRoot());
+        if (child >= 0)
+            m_sets->removeChild(child);
+    }
+}
+
 // This is the set callback.
 //   This function is called from the SoCallback node that corresponds
 //   to a set.  In the Inventor stage, only 2D sets are represented by

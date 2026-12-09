@@ -111,6 +111,9 @@ class REHEARSAL_API CubeStage : public MleStage
     // addSet() registers a new set with this stage.
     virtual MleSchedulerItem *addSet(void (*render)(MleSet *),MleSet *set);
 
+    // removeSet() takes the scene graph of a set out of the stage.
+    virtual void removeSet(MleSet *set);
+
     // Called by a set when it's camera moves.
     //void setCameraMoved(MleSet *set, SoCamera *cam);
 

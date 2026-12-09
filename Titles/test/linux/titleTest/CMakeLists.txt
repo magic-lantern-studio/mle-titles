@@ -28,7 +28,8 @@ endif()
 
 # What the tests run.
 foreach(program bin/rehearsal/player bin/runtime/null bin/runtime/null.dpp bin/gengroup
-    bin/rehearsal/helloWorld lib/rehearsal/LabelWidgetActor${POSTFIX}.so)
+    bin/rehearsal/helloWorld lib/rehearsal/LabelWidgetActor${POSTFIX}.so
+    lib/rehearsal/CubeStage${POSTFIX}.so)
   if (NOT EXISTS $ENV{MLE_ROOT}/${program})
     message(FATAL_ERROR "Could not find $ENV{MLE_ROOT}/${program}: install the titles first.")
   endif()
@@ -51,7 +52,7 @@ list(JOIN runtime_path ":" runtime_path)
 
 set(titles ${CMAKE_CURRENT_SOURCE_DIR}/../../..)
 
-add_executable(titleTest testNull.cxx testHelloWorld.cxx runProgram.cxx)
+add_executable(titleTest testNull.cxx testHelloWorld.cxx testHelloCube.cxx runProgram.cxx)
 target_compile_definitions(titleTest PRIVATE
   MLE_ROOT="$ENV{MLE_ROOT}"
   REHEARSAL_LIBRARY_PATH="${rehearsal_path}"
@@ -59,6 +60,7 @@ target_compile_definitions(titleTest PRIVATE
   NULL_REHEARSAL_WORKPRINT="${titles}/null/rehearsal/workprints/null.dwp"
   NULL_RUNTIME_WORKPRINT="${titles}/null/linux/null/workprints/null.dwp"
   HELLOWORLD_WORKPRINT="${titles}/helloWorld/rehearsal/workprints/HelloWorld.dwp"
+  HELLOCUBE_WORKPRINT="${titles}/helloCube/rehearsal/workprints/HelloCube.dwp"
   NULL_PLAYPRINT="$ENV{MLE_ROOT}/bin/runtime/null.dpp")
 target_link_libraries(titleTest GTest::gtest_main X11::X11)
 
@@ -121,3 +123,41 @@ target_link_options(labelWidgetTest PRIVATE -Wl,--no-as-needed
   -L${role_directory} -l:Mle3dRole${POSTFIX}.so)
 target_link_libraries(labelWidgetTest GTest::gtest_main ${label_libraries} ${CMAKE_DL_LIBS})
 gtest_discover_tests(labelWidgetTest DISCOVERY_TIMEOUT 30 PROPERTIES TIMEOUT 120)
+
+# The tests of the HelloCube parts run in their own process, with a real stage.
+find_library(CUBE_SOXT_LIBRARY NAMES SoXt HINTS ${third_party})
+find_library(CUBE_XM_LIBRARY NAMES Xm)
+find_library(CUBE_XT_LIBRARY NAMES Xt)
+foreach(lib CUBE_SOXT_LIBRARY CUBE_XM_LIBRARY CUBE_XT_LIBRARY)
+  if (NOT ${lib})
+    message(FATAL_ERROR "Could not find ${lib}: set SOXT_ROOT or CMAKE_PREFIX_PATH.")
+  endif()
+endforeach()
+find_path(SOXT_INCLUDE_DIR Inventor/Xt/SoXt.h HINTS $ENV{SOXT_ROOT}/include)
+set(hello_cube ${titles}/helloCube/rehearsal)
+add_executable(cubeTest testCube.cxx
+  ${hello_cube}/src/actors/CubeActor.cpp
+  ${hello_cube}/src/roles/CubeRole.cpp
+  ${hello_cube}/src/sets/CubeSet.cpp
+  ${hello_cube}/src/stages/CubeStage.cpp)
+target_include_directories(cubeTest PRIVATE ${hello_cube}/include
+  $ENV{MLE_ROOT}/include ${COIN_INCLUDE_DIR} ${SOXT_INCLUDE_DIR} ${X11_INCLUDE_DIR})
+target_compile_definitions(cubeTest PRIVATE
+  MLE_REHEARSAL
+  MLE_DIGITAL_WORKPRINT
+  MLE_NOT_UTIL_DLL
+  MLE_NOT_MATH_DLL
+  MLE_NOT_RUNTIME_DLL
+  MLE_NOT_DWP_DLL
+  MLE_NOT_DLL
+  MLE_NOT_PROPERTY_DLL
+  MLE_NOT_3DROLE_DLL
+  MLE_NOT_3DSET_DLL
+  MLE_NOT_IVSTAGE_DLL
+  $<$<CONFIG:Debug>:MLE_DEBUG>)
+set_target_properties(cubeTest PROPERTIES BUILD_RPATH "${rehearsal_path}")
+target_link_options(cubeTest PRIVATE -Wl,--no-as-needed
+  -L${role_directory} -l:Mle3dRole${POSTFIX}.so)
+target_link_libraries(cubeTest GTest::gtest_main ${label_libraries}
+  ${CUBE_SOXT_LIBRARY} ${CUBE_XM_LIBRARY} ${CUBE_XT_LIBRARY} X11::X11 ${CMAKE_DL_LIBS})
+gtest_discover_tests(cubeTest DISCOVERY_TIMEOUT 30 PROPERTIES TIMEOUT 120)

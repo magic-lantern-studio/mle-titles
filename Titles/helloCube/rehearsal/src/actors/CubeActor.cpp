@@ -108,8 +108,10 @@ CubeActor::init()
 
     // Push initial data retreived from the workprint into the role.
     role->cubePosition(position);
-    role->cubeGeometry(geometry[0], geometry[1], geometry[2]);
-    role->cubeColor(color[0], color[1], color[2]);
+    if (geometry.size() >= 3)
+        role->cubeGeometry(geometry[0], geometry[1], geometry[2]);
+    if (color.size() >= 3)
+        role->cubeColor(color[0], color[1], color[2]);
 }
 
 #ifdef MLE_DIGITAL_WORKPRINT
@@ -122,9 +124,15 @@ CubeActor::resolveEdit(const char *property)
     if (! property || strcmp(property, "position") == 0)
         role->cubePosition(position);
     else if(strcmp(property, "geometry") == 0)
-        role->cubeGeometry(geometry[0], geometry[1], geometry[2]);
+    {
+        if (geometry.size() >= 3)
+            role->cubeGeometry(geometry[0], geometry[1], geometry[2]);
+    }
     else if(strcmp(property, "color") == 0)
-        role->cubeColor(color[0], color[1], color[2]);
+    {
+        if (color.size() >= 3)
+            role->cubeColor(color[0], color[1], color[2]);
+    }
 }
 #endif /* MLE_DIGITAL_WORKPRINT */
 
@@ -148,8 +156,9 @@ CubeActor::setGeometry(MleArray<float> &vertices)
 
     // Update geometry property ...
     geometry = vertices;
-    // ... and push the update to the role.
-    role->cubeGeometry(geometry[0], geometry[1], geometry[2]);
+    // ... and push the update to the role, if it has the three sizes.
+    if (geometry.size() >= 3)
+        role->cubeGeometry(geometry[0], geometry[1], geometry[2]);
 }
 
 void
@@ -159,8 +168,9 @@ CubeActor::setColor(MleArray<float> &rgb)
 
     // Update color property ...
     color = rgb;
-    // ... and push the update to the role.
-    role->cubeColor(color[0], color[1], color[2]);
+    // ... and push the update to the role, if it has the three components.
+    if (color.size() >= 3)
+        role->cubeColor(color[0], color[1], color[2]);
 }
 
 void
