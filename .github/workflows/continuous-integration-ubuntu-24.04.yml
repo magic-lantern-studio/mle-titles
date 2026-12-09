@@ -75,7 +75,8 @@ jobs:
                    helloWorld/rehearsal/build/linux/HelloWorld:helloWorld \
                    null/linux/null:null \
                    test/linux/testTitle:testTitle \
-                   test/linux/testTitle/rehearsal:testTitleRehearsal; do
+                   test/linux/testTitle/rehearsal:testTitleRehearsal \
+                   mtea/build/linux:mtea; do
             src=Titles/${t%%:*}
             dir=build/${t##*:}
             cmake -S "$src" -B "$dir" -G "Unix Makefiles" \
