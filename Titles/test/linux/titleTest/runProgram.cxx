@@ -82,6 +82,14 @@ TemporaryDirectory::~TemporaryDirectory()
         fs::remove_all(m_path);
 }
 
+// A window that the title closes between the search and a request about it
+// is an error of the request that the search ignores: Xlib would end the test
+// program with it otherwise.
+static int ignoreWindowError(Display *, XErrorEvent *)
+{
+    return 0;
+}
+
 // The top-level window of the stage, or 0.
 static Window findStageWindow(Display *display)
 {
@@ -179,6 +187,8 @@ ProgramRun runProgram(const ProgramCommand &command)
     if (pipe(out) != 0)
         return run;
     Display *display = XOpenDisplay(NULL);
+    if (display)
+        XSetErrorHandler(ignoreWindowError);
     pid_t child = fork();
     if (child == 0)
     {

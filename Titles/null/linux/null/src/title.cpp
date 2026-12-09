@@ -57,6 +57,7 @@
 
 // Include Magic Lantern Runtime Engine header files.
 #include <mle/MleDirector.h>
+#include <mle/mlPlatformData.h>
 #include <mle/MleEventDispatcher.h>
 #include <mle/MleScheduler.h>
 #include <mle/MleLoad.h>
@@ -293,7 +294,8 @@ MlBoolean cleanupEnv(void)
 
     delete g_theTitle->m_theScheduler;
     delete g_theTitle->m_theEventMgr;
-    mlFree(g_theTitle->m_platformData);
+    // The data was allocated with new by the Inventor Stage.
+    delete (MleIvPlatformData *)g_theTitle->m_platformData;
     //if (g_theTitle->m_titleData)
     	// m_titleData is a callback function; can't delete it
         //delete g_theTitle->m_titleData;

@@ -1,0 +1,122 @@
+name: Sanitizers (Ubuntu 24.04)
+
+# Build the Linux titles, the test title and the unit tests with
+# AddressSanitizer and UndefinedBehaviorSanitizer, and run the tests under them,
+# after the Ubuntu build has completed successfully. A memory error, undefined
+# behavior or a leak of Magic Lantern code fails the job. Only Magic Lantern
+# code is checked: the leaks of Coin, SoXt, X11 and the other libraries that
+# are not Magic Lantern's are left out (lsan.supp).
+on:
+  workflow_run:
+    workflows: [ "Continuous Integration Build (Ubuntu 24.04)" ]
+    types: [ completed ]
+    branches: [ master ]
+  workflow_dispatch:  # Allow manual triggers
+
+env:
+  MLE_ROOT: ${{ github.workspace }}/MagicLantern
+  # Coin and SoXt, from the mle-parts third-party artifact.
+  COIN_ROOT: ${{ github.workspace }}/coin_install
+  SOXT_ROOT: ${{ github.workspace }}/soxt_install
+  # The vptr check is off: a part (a module of the Rehearsal Player) refers to
+  # the type information of the other parts that it does not link with.
+  SANITIZE: -fsanitize=address,undefined -fno-sanitize=vptr -fno-sanitize-recover=undefined -fno-omit-frame-pointer
+
+jobs:
+  sanitizers:
+    name: Ubuntu 24.04 ASan + UBSan
+    runs-on: ubuntu-24.04
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      # Test the same commit that was built.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      # The sources of the Rehearsal Player, which is built with the sanitizers
+      # too: the parts of the titles are modules that it loads.
+      - name: Checkout the Rehearsal Player
+        uses: actions/checkout@v4
+        with:
+          repository: magic-lantern-studio/mle-players
+          path: mle-players
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libgtest-dev xvfb xauth rsync \
+            freeglut3-dev libfreeimage-dev libx11-dev libxt-dev libxmu-dev libxi-dev \
+            libxpm-dev libmotif-dev python3-dev zlib1g-dev
+
+      # The Debug artifacts have the libraries, the parts and the mastering
+      # tools that the titles are linked with, so that assertions are on. They
+      # are not built with the sanitizers.
+      - name: Download the Debug build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh run download $RUN_ID \
+            --repo ${{ github.repository }} \
+            --name mle-titles-ubuntu-24.04-Debug \
+            --dir "$MLE_ROOT"
+          gh run download \
+            --repo magic-lantern-studio/mle-players \
+            --name mle-players-ubuntu-24.04-Debug \
+            --dir players
+          rsync -a --ignore-existing players/ "$MLE_ROOT"/
+          gh run download \
+            --repo magic-lantern-studio/mle-parts \
+            --name coin-soxt-ubuntu-24.04 \
+            --dir .
+          # An artifact does not keep the permissions of the files in it.
+          chmod +x "$MLE_ROOT"/bin/gen*
+
+      # The player of the artifact is replaced by one with the sanitizers.
+      - name: Build and install the player with the sanitizers
+        run: |
+          cmake -S mle-players/Players/rehearsal/build/linux -B build/player -G "Unix Makefiles" \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_FLAGS="$SANITIZE" \
+            -DCMAKE_INSTALL_PREFIX="$MLE_ROOT" \
+            -DCMAKE_PREFIX_PATH="$MLE_ROOT;$COIN_ROOT;$SOXT_ROOT"
+          cmake --build build/player --parallel 4
+          cmake --install build/player
+
+      # The titles and the test title of the artifact are replaced by those
+      # with the sanitizers.
+      - name: Build and install the titles with the sanitizers
+        run: |
+          set -e
+          for t in helloWorld/rehearsal/build/linux/LabelWidget:labelWidget \
+                   helloCube/rehearsal/build/linux:helloCube \
+                   helloWorld/rehearsal/build/linux/HelloWorld:helloWorld \
+                   null/linux/null:null \
+                   test/linux/testTitle:testTitle \
+                   test/linux/testTitle/rehearsal:testTitleRehearsal; do
+            src=Titles/${t%%:*}
+            dir=build/${t##*:}
+            cmake -S "$src" -B "$dir" -G "Unix Makefiles" \
+              -DCMAKE_BUILD_TYPE=Debug \
+              -DCMAKE_CXX_FLAGS="$SANITIZE" \
+              -DCMAKE_INSTALL_PREFIX="$MLE_ROOT" \
+              -DCMAKE_PREFIX_PATH="$MLE_ROOT;$COIN_ROOT;$SOXT_ROOT"
+            cmake --build "$dir" --parallel 4
+            cmake --install "$dir"
+          done
+
+      - name: Build the unit tests with the sanitizers
+        run: |
+          cmake -S Titles/test/linux/titleTest -B build/titleTest -G "Unix Makefiles" \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_FLAGS="$SANITIZE"
+          cmake --build build/titleTest --parallel 4
+
+      - name: Run the unit tests
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=0:fast_unwind_on_malloc=0
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+          LSAN_OPTIONS: suppressions=${{ github.workspace }}/Titles/test/linux/titleTest/lsan.supp:print_suppressions=0
+        run: xvfb-run -a -s "-screen 0 1280x1024x24" ctest --test-dir build/titleTest --output-on-failure

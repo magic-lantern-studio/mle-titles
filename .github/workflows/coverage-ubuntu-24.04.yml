@@ -1,0 +1,110 @@
+name: Coverage (Ubuntu 24.04)
+
+# Build the Linux titles, the test title and the unit tests with gcov
+# instrumentation, run the tests, and report the line coverage of the sources
+# of the titles and parts in the summary of the run. The report is the artifact.
+# Nothing fails on the numbers.
+on:
+  workflow_run:
+    workflows: [ "Continuous Integration Build (Ubuntu 24.04)" ]
+    types: [ completed ]
+    branches: [ master ]
+  workflow_dispatch:  # Allow manual triggers
+
+env:
+  MLE_ROOT: ${{ github.workspace }}/MagicLantern
+  # Coin and SoXt, from the mle-parts third-party artifact.
+  COIN_ROOT: ${{ github.workspace }}/coin_install
+  SOXT_ROOT: ${{ github.workspace }}/soxt_install
+
+jobs:
+  coverage:
+    name: Ubuntu 24.04 Coverage
+    runs-on: ubuntu-24.04
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      # Test the same commit that was built.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libgtest-dev xvfb xauth rsync \
+            freeglut3-dev libfreeimage-dev libx11-dev libxt-dev libxmu-dev libxi-dev \
+            libxpm-dev libmotif-dev python3-dev zlib1g-dev
+
+      - name: Download the Debug build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh run download $RUN_ID \
+            --repo ${{ github.repository }} \
+            --name mle-titles-ubuntu-24.04-Debug \
+            --dir "$MLE_ROOT"
+          gh run download \
+            --repo magic-lantern-studio/mle-players \
+            --name mle-players-ubuntu-24.04-Debug \
+            --dir players
+          rsync -a --ignore-existing players/ "$MLE_ROOT"/
+          gh run download \
+            --repo magic-lantern-studio/mle-parts \
+            --name coin-soxt-ubuntu-24.04 \
+            --dir .
+          # An artifact does not keep the permissions of the files in it.
+          chmod +x "$MLE_ROOT"/bin/gen* "$MLE_ROOT"/bin/rehearsal/*
+
+      # The titles and the test title of the artifact are replaced by those
+      # that count the lines they run.
+      - name: Build and install the titles with coverage
+        run: |
+          set -e
+          for t in helloWorld/rehearsal/build/linux/LabelWidget:labelWidget \
+                   helloCube/rehearsal/build/linux:helloCube \
+                   helloWorld/rehearsal/build/linux/HelloWorld:helloWorld \
+                   null/linux/null:null \
+                   test/linux/testTitle:testTitle \
+                   test/linux/testTitle/rehearsal:testTitleRehearsal; do
+            src=Titles/${t%%:*}
+            dir=build/${t##*:}
+            cmake -S "$src" -B "$dir" -G "Unix Makefiles" \
+              -DCMAKE_BUILD_TYPE=Debug \
+              -DCMAKE_CXX_FLAGS="--coverage" \
+              -DCMAKE_INSTALL_PREFIX="$MLE_ROOT" \
+              -DCMAKE_PREFIX_PATH="$MLE_ROOT;$COIN_ROOT;$SOXT_ROOT"
+            cmake --build "$dir" --parallel 4
+            cmake --install "$dir"
+          done
+
+      # The unit tests of the parts compile the sources of the parts.
+      - name: Build the unit tests with coverage
+        run: |
+          cmake -S Titles/test/linux/titleTest -B build/titleTest -G "Unix Makefiles" \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_FLAGS="--coverage"
+          cmake --build build/titleTest --parallel 4
+
+      - name: Run the unit tests
+        run: xvfb-run -a -s "-screen 0 1280x1024x24" ctest --test-dir build/titleTest --output-on-failure
+
+      # A program that is killed (a title that the test ends when its time is
+      # over) does not write its counts: gcov writes them when a process ends.
+      - name: Report the coverage
+        run: |
+          python3 -I Titles/test/linux/titleTest/coverageReport.py build | tee coverage.txt
+          {
+            echo "### Line coverage of the titles and parts"
+            echo '```'
+            cat coverage.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the report
+        uses: actions/upload-artifact@v4
+        with:
+          name: mle-titles-coverage
+          path: coverage.txt

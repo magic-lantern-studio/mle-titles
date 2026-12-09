@@ -196,7 +196,10 @@ int main(int argc, char *argv[])
     envArgc = 4;
     MlBoolean status = initEnv(envArgc, envArgv);
     if (status == ML_FALSE)
+    {
+        free(args.playprint);
         exit(1);
+    }
 
     // Create the stage and initialize it.
     MleIvStage *theStage = new MleIvStage();
@@ -214,6 +217,7 @@ int main(int argc, char *argv[])
     // Cleanup title environment.
     cleanupEnv();
     //delete theStage;
+    free(args.playprint);
 
     // Returns the value from main loop of execution.
     return(retValue);

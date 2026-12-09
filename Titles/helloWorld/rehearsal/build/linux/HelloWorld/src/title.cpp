@@ -147,7 +147,9 @@ MlBoolean initEnv(int argc, void **argv)
     new MleIvStage();
     ((MleIvStage *)MleStage::g_theStage)->init();
 
-	// Initialize the platform data.
+	// Initialize the platform data. The stage made some when it was
+	// initialized: this replaces it, and the first is deleted.
+	delete (MleIvPlatformData *)g_theTitle->m_platformData;
 	g_theTitle->m_platformData = ((MleIvStage *)MleStage::g_theStage)->initPlatform();
 
     // Load the first group.

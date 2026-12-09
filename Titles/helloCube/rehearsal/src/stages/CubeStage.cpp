@@ -300,15 +300,11 @@ CubeStage::addSet(void (*render)(MleSet *),MleSet *set)
 {
     MLE_ASSERT(set);
 
-    CubeStage::SetInfo *finfo = new CubeStage::SetInfo;
-
     if (set->isa("CubeSet")) {
         m_sets->addChild(CubeSet::cast(set)->getRoot());
-
-        finfo->func = NULL;
-        finfo->set = set;
     } else
     {
+        CubeStage::SetInfo *finfo = new CubeStage::SetInfo;
     	// Assume any other kind of set would use the SoCallback mechanism.
 
         // Create a new callback node.

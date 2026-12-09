@@ -1,0 +1,26 @@
+# Leak suppressions for the sanitizer run of the titles.
+#
+# Only Magic Lantern code is checked: a leak is not reported when a library
+# that is not Magic Lantern's is in the stack of the allocation (Coin and SoXt
+# start-up, the connection to the X server, OpenGL, and the like). A leak of
+# Magic Lantern code that is allocated by way of one of these libraries is
+# therefore not reported either.
+leak:libCoin
+leak:libSoXt
+leak:libX11
+leak:libxcb
+leak:libXt
+leak:libXm
+leak:libXext
+leak:libXi
+leak:libXpm
+leak:libICE
+leak:libSM
+leak:libfreeimage
+leak:libGL
+leak:libfontconfig
+leak:libfreetype
+leak:libdrm
+leak:libLLVM
+leak:swrast_dri
+
