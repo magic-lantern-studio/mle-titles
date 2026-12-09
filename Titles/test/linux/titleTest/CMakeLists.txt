@@ -94,7 +94,10 @@ if (NOT LABEL_Mle3dRole_LIBRARY)
   message(FATAL_ERROR "Could not find Mle3dRole${POSTFIX}.so in $ENV{MLE_ROOT}/lib/rehearsal.")
 endif()
 get_filename_component(role_directory ${LABEL_Mle3dRole_LIBRARY} DIRECTORY)
-find_path(COIN_INCLUDE_DIR Inventor/SoDB.h)
+find_path(COIN_INCLUDE_DIR Inventor/SoDB.h HINTS $ENV{COIN_ROOT}/include)
+if (NOT COIN_INCLUDE_DIR)
+  message(FATAL_ERROR "Could not find the Coin headers: set COIN_ROOT or CMAKE_PREFIX_PATH.")
+endif()
 set(label_widget ${titles}/helloWorld/rehearsal/build/linux/LabelWidget)
 add_executable(labelWidgetTest testLabelWidget.cxx
   ${label_widget}/LabelWidgetActor/LabelWidgetActor.cpp
