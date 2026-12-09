@@ -54,7 +54,8 @@ def collect(directories):
     """The lines of each source: its line numbers and the highest count of each."""
     sources = {}
     for directory in directories:
-        for path, _, names in os.walk(directory):
+        # gcov runs in another directory: the paths must not be relative.
+        for path, _, names in os.walk(os.path.abspath(directory)):
             for name in names:
                 if name.endswith(".gcda"):
                     add(sources, path, name)
