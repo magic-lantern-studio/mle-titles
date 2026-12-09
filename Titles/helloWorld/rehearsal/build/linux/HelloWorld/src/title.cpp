@@ -44,6 +44,9 @@
 // COPYRIGHT_END
 
 // Include Open Inventor header files.
+#include <stdio.h>
+#include <sys/select.h>
+
 #include <Inventor/Xt/SoXt.h>
 
 // Include Magic Lantern header files.
@@ -116,6 +119,11 @@ MlBoolean initEnv(int argc, void **argv)
 	MleGroup::initClass();
 
 	g_workprint = mlLoadWorkprint(workprint);
+	if (g_workprint == NULL)
+	{
+		fprintf(stderr, "helloWorld ERROR: cannot load the Digital Workprint %s.\n", workprint);
+		return ML_FALSE;
+	}
 
     // Initialize scheduler.
     g_theTitle->m_theScheduler = new MleScheduler;
@@ -169,6 +177,9 @@ int mainLoop(void)
     // Get the application context for the stage.
     XtAppContext appContext = SoXt::getAppContext();
 
+    // The connection to the X server, to wait for events on.
+    const int connection = ConnectionNumber(SoXt::getDisplay());
+
     for (;;)
     {
         // Check for events and dispatch them if found.
@@ -189,6 +200,14 @@ int mainLoop(void)
         // Quit on title request.
         if (g_theTitle->m_quit == ML_TRUE)
     	    break;
+
+        // Wait for an event, for no more than a frame, so that the title does
+        // not use the processor while it has nothing to do.
+        fd_set readFds;
+        FD_ZERO(&readFds);
+        FD_SET(connection, &readFds);
+        struct timeval frame = { 0, 16000 };
+        select(connection + 1, &readFds, NULL, NULL, &frame);
     }
 
     return 0;

@@ -53,6 +53,10 @@ struct ProgramRun
     bool windowSeen;        // a window of the stage was shown
     int width, height;      // its size, when it was last seen
     bool closeAsked;        // the window was asked to close
+    bool pictureTaken;      // the window was captured (see capturePicture)
+    std::string picture;    // its pixels, 4 bytes each
+    unsigned colors;        // the number of different colors in it
+    unsigned litPixels;     // the pixels that are not of the color most of it has
     std::string describe() const;
 };
 
@@ -70,6 +74,8 @@ struct ProgramCommand
     int seconds = 20;
     // Close the window, as a window manager does, once it is shown.
     bool closeWindow = false;
+    // Capture the picture of the window once the title has had time to draw it.
+    bool capturePicture = false;
 };
 
 // A new, empty directory that is removed with the object.

@@ -38,6 +38,7 @@
 // COPYRIGHT_END
 
 #include <chrono>
+#include <map>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -51,6 +52,7 @@
 
 #include <X11/Xlib.h>
 #include <X11/Xatom.h>
+#include <X11/Xutil.h>
 
 #include "runProgram.h"
 
@@ -136,9 +138,37 @@ static void closeWindow(Display *display, Window window)
     XSync(display, False);
 }
 
+// Take the picture of the window, and count its colors.
+static void takePicture(Display *display, Window window, ProgramRun &run)
+{
+    XWindowAttributes attributes;
+    if (! XGetWindowAttributes(display, window, &attributes))
+        return;
+    XImage *image = XGetImage(display, window, 0, 0, attributes.width,
+        attributes.height, AllPlanes, ZPixmap);
+    if (image == NULL)
+        return;
+    std::map<unsigned long, unsigned> counts;
+    run.picture.clear();
+    for (int y = 0; y < image->height; y++)
+        for (int x = 0; x < image->width; x++)
+        {
+            unsigned long pixel = XGetPixel(image, x, y);
+            counts[pixel]++;
+            run.picture.append((const char *)&pixel, 4);
+        }
+    unsigned most = 0;
+    for (const auto &count : counts)
+        most = count.second > most ? count.second : most;
+    run.colors = counts.size();
+    run.litPixels = image->width * image->height - most;
+    run.pictureTaken = true;
+    XDestroyImage(image);
+}
+
 ProgramRun runProgram(const ProgramCommand &command)
 {
-    ProgramRun run = { false, -1, 0, "", 0.0, false, 0, 0, false };
+    ProgramRun run = { false, -1, 0, "", 0.0, false, 0, 0, false, false, "", 0, 0 };
 
     std::vector<char *> argv = { (char *)command.program.c_str() };
     for (const std::string &argument : command.arguments)
@@ -195,6 +225,10 @@ ProgramRun runProgram(const ProgramCommand &command)
                     run.width = attributes.width;
                     run.height = attributes.height;
                 }
+                // Once the title has had time to draw.
+                if (command.capturePicture && ! run.pictureTaken &&
+                    clock::now() - seen > std::chrono::milliseconds(1500))
+                    takePicture(display, window, run);
                 // Once the title has had time to start its loop.
                 if (command.closeWindow && ! run.closeAsked &&
                     clock::now() - seen > std::chrono::milliseconds(1000))

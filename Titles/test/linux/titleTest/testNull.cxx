@@ -43,26 +43,9 @@
 
 #include <gtest/gtest.h>
 
-#include "runProgram.h"
+#include "commands.h"
 
 namespace fs = std::filesystem;
-
-// The window of the title is that of the workprint: 640 by 480.
-static const int WIDTH = 640;
-static const int HEIGHT = 480;
-
-static std::string mleRoot() { return MLE_ROOT; }
-
-// The environment of a tool or of a title, where the part libraries are.
-static ProgramCommand rehearsal(const std::vector<std::string> &arguments)
-{
-    ProgramCommand command;
-    command.program = mleRoot() + "/bin/rehearsal/player";
-    command.arguments = arguments;
-    command.libraryPath = REHEARSAL_LIBRARY_PATH;
-    command.settings = { "MLE_WORKPRINTS=" + mleRoot() + "/include" };
-    return command;
-}
 
 static ProgramCommand runtime(const std::vector<std::string> &arguments)
 {
@@ -89,11 +72,6 @@ static bool hasContents(const fs::path &file)
 {
     return fs::exists(file) && fs::file_size(file) > 0;
 }
-
-// What the program did when it ended by itself: it did not crash or hang.
-#define EXPECT_ENDED(run) \
-    EXPECT_FALSE((run).timedOut) << (run).describe(); \
-    EXPECT_EQ((run).signal, 0) << (run).describe()
 
 //
 // The rehearsal Null title: the player plays null.dwp.
