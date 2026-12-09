@@ -27,7 +27,7 @@ else()
 endif()
 
 # What the tests run.
-foreach(program bin/rehearsal/player bin/runtime/null bin/runtime/null.dpp bin/gengroup
+foreach(program bin/rehearsal/player bin/runtime/null bin/runtime/null.dpp bin/runtime/testTitle bin/runtime/testTitle.dpp bin/gengroup
     bin/rehearsal/helloWorld lib/rehearsal/LabelWidgetActor${POSTFIX}.so
     lib/rehearsal/CubeStage${POSTFIX}.so)
   if (NOT EXISTS $ENV{MLE_ROOT}/${program})
@@ -52,7 +52,7 @@ list(JOIN runtime_path ":" runtime_path)
 
 set(titles ${CMAKE_CURRENT_SOURCE_DIR}/../../..)
 
-add_executable(titleTest testNull.cxx testHelloWorld.cxx testHelloCube.cxx runProgram.cxx)
+add_executable(titleTest testNull.cxx testHelloWorld.cxx testHelloCube.cxx testTestTitle.cxx runProgram.cxx)
 target_compile_definitions(titleTest PRIVATE
   MLE_ROOT="$ENV{MLE_ROOT}"
   REHEARSAL_LIBRARY_PATH="${rehearsal_path}"
@@ -61,6 +61,8 @@ target_compile_definitions(titleTest PRIVATE
   NULL_RUNTIME_WORKPRINT="${titles}/null/linux/null/workprints/null.dwp"
   HELLOWORLD_WORKPRINT="${titles}/helloWorld/rehearsal/workprints/HelloWorld.dwp"
   HELLOCUBE_WORKPRINT="${titles}/helloCube/rehearsal/workprints/HelloCube.dwp"
+  TESTTITLE_WORKPRINT="${titles}/test/linux/testTitle/workprints/testTitle.dwp"
+  TESTTITLE_PLAYPRINT="$ENV{MLE_ROOT}/bin/runtime/testTitle.dpp"
   NULL_PLAYPRINT="$ENV{MLE_ROOT}/bin/runtime/null.dpp")
 target_link_libraries(titleTest GTest::gtest_main X11::X11)
 

@@ -65,14 +65,16 @@ jobs:
       # The rehearsal parts of the HelloWorld and HelloCube titles (the
       # LabelWidget actor and role; the cube actor, role, set and stage),
       # the HelloWorld title, and the runtime Null title, whose sources and
-      # Digital Playprint are made by the mastering tools.
+      # Digital Playprint are made by the mastering tools, and the runtime test
+      # title (Titles/test/linux/testTitle) that the unit tests run.
       - name: Build and install the titles
         run: |
           set -e
           for t in helloWorld/rehearsal/build/linux/LabelWidget:labelWidget \
                    helloCube/rehearsal/build/linux:helloCube \
                    helloWorld/rehearsal/build/linux/HelloWorld:helloWorld \
-                   null/linux/null:null; do
+                   null/linux/null:null \
+                   test/linux/testTitle:testTitle; do
             src=Titles/${t%%:*}
             dir=build/${t##*:}
             cmake -S "$src" -B "$dir" -G "Unix Makefiles" \

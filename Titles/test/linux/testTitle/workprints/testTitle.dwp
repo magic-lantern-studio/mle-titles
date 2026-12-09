@@ -1,0 +1,33 @@
+#DWP 1.0 ascii
+# A title of three actors, two with a role on a set.
+( SetDef TestSet
+  ( HeaderFile TestTitle.h )
+)
+( Stage TestStage MleIvStage
+  ( Set theSet TestSet )
+)
+( ActorDef TestActor
+  ( HeaderFile TestTitle.h )
+  ( PropertyDef id int )
+  ( RoleSetMapping TestRole TestSet )
+)
+( RoleDef TestRole
+  ( HeaderFile TestTitle.h )
+)
+( Scene scene1 MleScene
+  ( HeaderFile mle/MleScene.h )
+  ( Group group1 MleGroup
+    ( HeaderFile mle/MleGroup.h )
+    ( Actor first TestActor
+      ( Property id int 1 )
+      ( RoleBinding TestRole theSet )
+    )
+    ( Actor second TestActor
+      ( Property id int 2 )
+      ( RoleBinding TestRole theSet )
+    )
+    ( Actor third TestActor
+      ( Property id int 3 )
+    )
+  )
+)

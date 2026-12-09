@@ -85,6 +85,7 @@ using namespace std;
 
 // Include Magic Lantern Runtime Engine header files.
 #include <mle/MleDirector.h>
+#include <mle/MleLoad.h>
 #include <mle/MleEventDispatcher.h>
 #include <mle/MleScheduler.h>
 
@@ -202,6 +203,9 @@ int main(int argc, char *argv[])
     //theStage->init();
     //theStage->setName("null Title");
     //theStage->show();
+
+    // Load the boot scene of the Digital Playprint, which the title plays.
+    (void) mlLoadBootScene();
 
     // Main execution loop.
     //retValue = mainLoop(app);
