@@ -74,7 +74,8 @@ jobs:
                    helloCube/rehearsal/build/linux:helloCube \
                    helloWorld/rehearsal/build/linux/HelloWorld:helloWorld \
                    null/linux/null:null \
-                   test/linux/testTitle:testTitle; do
+                   test/linux/testTitle:testTitle \
+                   test/linux/testTitle/rehearsal:testTitleRehearsal; do
             src=Titles/${t%%:*}
             dir=build/${t##*:}
             cmake -S "$src" -B "$dir" -G "Unix Makefiles" \

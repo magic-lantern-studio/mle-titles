@@ -204,3 +204,53 @@ TEST(TestTitle, FailsOnAPlayprintThatIsNotOne)
     EXPECT_NE(run.status, 0) << run.describe();
     EXPECT_EQ(run.signal, 0) << run.describe();
 }
+
+//
+// The rehearsal variant: the player plays the workprint, with the actor, role
+// and set of the title as modules.
+//
+
+static ProgramCommand player(const fs::path &directory, const std::string &frames)
+{
+    ProgramCommand command = rehearsal({ TESTTITLE_WORKPRINT });
+    command.directory = directory.string();
+    command.settings.push_back("TITLE_TEST_RECORD=" + (directory / "record").string());
+    command.settings.push_back("TITLE_TEST_FRAMES=" + frames);
+    return command;
+}
+
+TEST(TestTitleRehearsal, ThePlayerPlaysTheActorsAndTheirRoles)
+{
+    TemporaryDirectory directory;
+    ProgramRun run = runProgram(player(directory.path(), "5"));
+    const std::string record = read(fs::path(directory.path()) / "record");
+
+    EXPECT_FALSE(run.timedOut) << run.describe() << record;
+    EXPECT_EQ(run.status, 0) << run.describe() << record;
+    EXPECT_EQ(run.output.find("DWP input error"), std::string::npos) << run.describe();
+    for (const char *line : { "set init", "init 1", "init 2", "init 3", "attach 1", "attach 2" })
+        EXPECT_EQ(lines(record, line), 1) << line << "\n" << record;
+    EXPECT_EQ(lines(record, "attach 3"), 0) << record;
+    for (int id : { 1, 2, 3 })
+        for (int frame = 1; frame <= 5; frame++)
+            EXPECT_EQ(lines(record, "frame " + std::to_string(id) + " " + std::to_string(frame)), 1)
+                << id << " " << frame << "\n" << record;
+    for (int id : { 1, 2 })
+        EXPECT_EQ(lines(record, "role " + std::to_string(id) + " 5"), 1) << record;
+    EXPECT_EQ(record.find("role 3"), std::string::npos) << record;
+    EXPECT_EQ(lines(record, "frame 1 6"), 0) << record;
+}
+
+TEST(TestTitleRehearsal, ThePlayerEndsWhenTheWindowIsClosed)
+{
+    TemporaryDirectory directory;
+    ProgramCommand command = player(directory.path(), "2000000000");
+    command.closeWindow = true;
+    ProgramRun run = runProgram(command);
+
+    EXPECT_TRUE(run.windowSeen) << run.describe();
+    EXPECT_TRUE(run.closeAsked) << run.describe();
+    EXPECT_FALSE(run.timedOut) << run.describe();
+    EXPECT_EQ(run.signal, 0) << run.describe();
+    EXPECT_EQ(run.status, 0) << run.describe();
+}
