@@ -62,23 +62,26 @@ jobs:
           chmod +x "$MLE_ROOT"/bin/gen*
           ls -R "$MLE_ROOT/lib" "$MLE_ROOT/bin"
 
-      # The rehearsal HelloWorld title and the runtime Null title, whose
-      # sources and Digital Playprint are made by the mastering tools.
+      # The rehearsal parts of the HelloWorld and HelloCube titles (the
+      # LabelWidget actor and role; the cube actor, role, set and stage),
+      # the HelloWorld title, and the runtime Null title, whose sources and
+      # Digital Playprint are made by the mastering tools.
       - name: Build and install the titles
         run: |
           set -e
-          cmake -S Titles/helloWorld/rehearsal/build/linux/HelloWorld -B build/helloWorld -G "Unix Makefiles" \
-            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
-            -DCMAKE_INSTALL_PREFIX="$MLE_ROOT" \
-            -DCMAKE_PREFIX_PATH="$MLE_ROOT;$COIN_ROOT;$SOXT_ROOT"
-          cmake --build build/helloWorld --parallel 4
-          cmake --install build/helloWorld
-          cmake -S Titles/null/linux/null -B build/null -G "Unix Makefiles" \
-            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
-            -DCMAKE_INSTALL_PREFIX="$MLE_ROOT" \
-            -DCMAKE_PREFIX_PATH="$MLE_ROOT;$COIN_ROOT;$SOXT_ROOT"
-          cmake --build build/null --parallel 4
-          cmake --install build/null
+          for t in helloWorld/rehearsal/build/linux/LabelWidget:labelWidget \
+                   helloCube/rehearsal/build/linux:helloCube \
+                   helloWorld/rehearsal/build/linux/HelloWorld:helloWorld \
+                   null/linux/null:null; do
+            src=Titles/${t%%:*}
+            dir=build/${t##*:}
+            cmake -S "$src" -B "$dir" -G "Unix Makefiles" \
+              -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+              -DCMAKE_INSTALL_PREFIX="$MLE_ROOT" \
+              -DCMAKE_PREFIX_PATH="$MLE_ROOT;$COIN_ROOT;$SOXT_ROOT"
+            cmake --build "$dir" --parallel 4
+            cmake --install "$dir"
+          done
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

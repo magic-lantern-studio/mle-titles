@@ -104,6 +104,17 @@
 MLE_STAGE_SOURCE(CubeStage,MleStage);
 
 
+// initClass registers the class in a workprint flavor, where mlLoadDSO calls it.
+#if defined(MLE_DIGITAL_WORKPRINT)
+void
+CubeStage::initClass(void)
+{
+    mleRegisterStageClass(CubeStage, MleStage);
+    mleRegisterStageMember(CubeStage, size, MlVector2);
+}
+#endif /* MLE_DIGITAL_WORKPRINT */
+
+
 #if defined(__linux__)
 static void _processXtEvents()
 {
@@ -236,8 +247,11 @@ CubeStage::initPlatform(void)
     MleIvPlatformData *data = new MleIvPlatformData();
 #endif /* WIN32 */
 
-    // Provide users with the render area widget.
+    // Provide users with the render area widget. A display with no overlay
+    // planes (Mesa, Xvfb) has no overlay widget: give the normal one.
     data->m_widget = m_viewer->getOverlayWidget();
+    if (data->m_widget == NULL)
+        data->m_widget = m_viewer->getNormalWidget();
 #if defined(WIN32)
     data->m_widget = m_viewer->getGLWidget();
 #endif /* WIN32 */
@@ -246,7 +260,7 @@ CubeStage::initPlatform(void)
 #if defined(__linux__)
     // Provide users with the application context.
     data->m_appContext = SoXt::getAppContext();
-    MLE_ASSERT(data->appContext);
+    MLE_ASSERT(data->m_appContext);
 #endif /* __linux__ */
 
     // Focus management.
@@ -259,6 +273,26 @@ CubeStage::initPlatform(void)
 
     return((void *) data);
 }
+
+#if defined(__linux__)
+int
+CubeStage::getFD(void)
+{
+    return ConnectionNumber(XtDisplay(m_viewer->getWidget()));
+}
+
+Window
+CubeStage::getWindow(void)
+{
+    return XtWindow(SoXt::getShellWidget(m_viewer->getWidget()));
+}
+
+Display*
+CubeStage::getDisplay(void)
+{
+    return XtDisplay(m_viewer->getWidget());
+}
+#endif /* __linux__ */
 
 // This adds a set to the stage.
 MleSchedulerItem *

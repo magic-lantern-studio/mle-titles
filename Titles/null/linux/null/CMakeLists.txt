@@ -131,9 +131,9 @@ foreach(tool gengroup genscene genmedia gentables genppscript gendpp)
     message(FATAL_ERROR "Could not find ${tool} in $ENV{MLE_ROOT}/bin. Install mle-core-dpp into MLE_ROOT first.")
   endif()
 endforeach()
-set(WORKPRINTS_DIR $ENV{MLE_ROOT}/include/Parts)
-if (NOT EXISTS ${WORKPRINTS_DIR}/sets/workprints/MleIv2dSet.wpf)
-  message(FATAL_ERROR "Could not find ${WORKPRINTS_DIR}/sets/workprints/MleIv2dSet.wpf. "
+set(WORKPRINTS_DIR $ENV{MLE_ROOT}/include)
+if (NOT EXISTS ${WORKPRINTS_DIR}/Parts/sets/workprints/MleIv2dSet.wpf)
+  message(FATAL_ERROR "Could not find ${WORKPRINTS_DIR}/Parts/sets/workprints/MleIv2dSet.wpf. "
     "Install the mle-parts sets into MLE_ROOT first.")
 endif()
 
@@ -155,7 +155,7 @@ add_custom_command(
   COMMAND ${MASTER_ENV} ${genppscript_EXECUTABLE} -d gen linux ${WORKPRINT} null.dpp null.py mlchunk
   COMMAND ${MASTER_ENV} ${gendpp_EXECUTABLE} -l -s gen -d gen linux ${WORKPRINT} gen/null.py
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
-  DEPENDS ${WORKPRINT} ${WORKPRINTS_DIR}/sets/workprints/MleIv2dSet.wpf
+  DEPENDS ${WORKPRINT} ${WORKPRINTS_DIR}/Parts/sets/workprints/MleIv2dSet.wpf
   COMMENT "Mastering the Null title"
   VERBATIM)
 

@@ -56,8 +56,8 @@
 // Include Magic Lantern header files.
 #include "mle/mlTypes.h"
 #include "math/vector.h"
-//#include "mle/MleIv3dRole.h"
 #include "mle/MleRole.h"
+#include "mle/MleIv3dRole.h"
 
 // Include Title header files.
 #include "ShapeRole.h"
@@ -65,7 +65,7 @@
 // Declare external classes.
 class MleActor;
 
-class SHAPEROLE_API CubeRole : public MleRole
+class SHAPEROLE_API CubeRole : public Mle3dRole
 {
     MLE_ROLE_HEADER(CubeRole);
 
@@ -93,10 +93,6 @@ class SHAPEROLE_API CubeRole : public MleRole
     // this role every cycle.
     virtual void draw(void *data);
 
-#ifdef MLE_DIGITAL_WORKPRINT
-    SoSeparator *getRoot() { return m_root; }
-#endif /* MLE_DIGITAL_WORKPRINT */
-
   protected:
 
     // Cube coordinate position.
@@ -113,7 +109,7 @@ class SHAPEROLE_API CubeRole : public MleRole
     float m_blue;
 
 #ifdef MLE_DIGITAL_WORKPRINT
-    SoSeparator *m_root;
+    // The root of the scene graph is that of Mle3dRole (m_root).
     SoCube *m_cube;
     SoMaterial *m_material;
 #endif /* MLE_DIGITAL_WORKPRINT */

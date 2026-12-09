@@ -59,10 +59,10 @@
 
 using namespace std;
 
-MLE_ROLE_SOURCE(CubeRole, MleRole)
+MLE_ROLE_SOURCE(CubeRole, Mle3dRole)
 
 CubeRole::CubeRole(MleActor *actor)
-  : MleRole(actor)
+  : Mle3dRole(actor)
 {
 	// Set default color to red.
 	m_red = 1.0;
@@ -72,10 +72,9 @@ CubeRole::CubeRole(MleActor *actor)
 #ifdef MLE_DIGITAL_WORKPRINT
 	// Note: this can not be done during role initialization since the Mle3dSet is
 	// expecting the m_root to already exist when it is attached to the set (before
-	// init() is called.)
+	// init() is called.) Mle3dRole makes the root, with a transform as its first child.
 	m_cube = new SoCube();
 	m_material = new SoMaterial();
-	m_root = new SoSeparator();
 	m_root->addChild(m_material);
 	m_root->addChild(m_cube);
 #endif /* MLE_DIGITAL_WORKPRINT */

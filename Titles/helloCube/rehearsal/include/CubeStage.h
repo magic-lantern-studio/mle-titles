@@ -118,6 +118,14 @@ class REHEARSAL_API CubeStage : public MleStage
     // Returns pointer to the initialized platform-specific data structure.
     void *initPlatform(void);
 
+#if defined(__linux__)
+    // The player needs the connection, the window and the display of the
+    // stage, to wait for events and for the window manager's close request.
+    virtual int getFD(void);
+    virtual Window getWindow(void);
+    virtual Display* getDisplay(void);
+#endif /* __linux__ */
+
     // Beginning of properties.
 
     // size property contains width and height in pixels.

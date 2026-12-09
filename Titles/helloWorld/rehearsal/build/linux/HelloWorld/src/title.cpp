@@ -56,6 +56,8 @@
 #include "mle/MleLoad.h"
 #include "mle/mlLoaders.h"
 #include "mle/MleDirector.h"
+#include "mle/MleScene.h"
+#include "mle/MleGroup.h"
 #include "mle/MleScheduler.h"
 #include "mle/MleEventDispatcher.h"
 #include "mle/mlPlatformData.h"
@@ -107,6 +109,12 @@ MlBoolean initEnv(int argc, void **argv)
 
 	// Load the Digital Workprint.
 	mleDwpInit();
+
+	// The classes of the scenes and groups of the workprint are in the
+	// Runtime Engine: register them, as the rehearsal player does.
+	MleScene::initClass();
+	MleGroup::initClass();
+
 	g_workprint = mlLoadWorkprint(workprint);
 
     // Initialize scheduler.
