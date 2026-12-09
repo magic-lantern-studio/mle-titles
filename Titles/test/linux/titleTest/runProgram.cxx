@@ -209,6 +209,8 @@ ProgramRun runProgram(const ProgramCommand &command)
     using clock = std::chrono::steady_clock;
     const auto end = clock::now() + std::chrono::seconds(command.seconds);
     clock::time_point seen;
+    bool pictureStable = false;
+    std::string lastPicture;
     for (;;)
     {
         if (display)
@@ -225,10 +227,17 @@ ProgramRun runProgram(const ProgramCommand &command)
                     run.width = attributes.width;
                     run.height = attributes.height;
                 }
-                // Once the title has had time to draw.
-                if (command.capturePicture && ! run.pictureTaken &&
+                // Once the title has had time to draw: take the picture again
+                // until it is not blank and is the same twice, because a slow
+                // machine takes longer to draw the first frame.
+                if (command.capturePicture && ! pictureStable &&
                     clock::now() - seen > std::chrono::milliseconds(1500))
+                {
                     takePicture(display, window, run);
+                    pictureStable = run.pictureTaken && run.litPixels > 0 &&
+                        run.picture == lastPicture;
+                    lastPicture = run.picture;
+                }
                 // Once the title has had time to start its loop.
                 if (command.closeWindow && ! run.closeAsked &&
                     clock::now() - seen > std::chrono::milliseconds(1000))
