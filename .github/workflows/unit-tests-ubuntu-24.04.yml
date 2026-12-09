@@ -1,0 +1,75 @@
+name: Unit Tests (Ubuntu 24.04)
+
+# Run the tests of the Linux titles after the Ubuntu build has completed
+# successfully. They run the titles, the mastering tools and the rehearsal
+# player under a virtual X server.
+on:
+  workflow_run:
+    workflows: [ "Continuous Integration Build (Ubuntu 24.04)" ]
+    types: [ completed ]
+    branches: [ master ]
+  workflow_dispatch:  # Allow manual triggers
+
+env:
+  MLE_ROOT: ${{ github.workspace }}/MagicLantern
+  # Coin and SoXt, from the mle-parts third-party artifact.
+  COIN_ROOT: ${{ github.workspace }}/coin_install
+  SOXT_ROOT: ${{ github.workspace }}/soxt_install
+
+jobs:
+  unit-tests:
+    name: Ubuntu 24.04 Unit Tests (${{ matrix.build_type }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        build_type: [ Release, Debug ]
+    # Skip the tests if the build failed or was cancelled.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      # Test the same commit that was built.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libgtest-dev xvfb xauth rsync \
+            freeglut3-dev libfreeimage-dev libx11-dev libxt-dev libxmu-dev libxi-dev \
+            libxpm-dev libmotif-dev python3-dev zlib1g-dev
+
+      # The artifact of the build run that started this one (or of the newest
+      # build, when started by hand) has the titles, the mastering tools and
+      # the libraries. The player is in the mle-players artifact.
+      - name: Download the titles and the player
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh run download $RUN_ID \
+            --repo ${{ github.repository }} \
+            --name mle-titles-ubuntu-24.04-${{ matrix.build_type }} \
+            --dir "$MLE_ROOT"
+          gh run download \
+            --repo magic-lantern-studio/mle-players \
+            --name mle-players-ubuntu-24.04-${{ matrix.build_type }} \
+            --dir players
+          rsync -a --ignore-existing players/ "$MLE_ROOT"/
+          gh run download \
+            --repo magic-lantern-studio/mle-parts \
+            --name coin-soxt-ubuntu-24.04 \
+            --dir .
+          # An artifact does not keep the permissions of the files in it.
+          chmod +x "$MLE_ROOT"/bin/gen* "$MLE_ROOT"/bin/rehearsal/* "$MLE_ROOT"/bin/runtime/null
+
+      - name: Build unit tests
+        run: |
+          cmake -S Titles/test/linux/titleTest -B build/titleTest -G "Unix Makefiles" \
+            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+          cmake --build build/titleTest --parallel 4
+
+      - name: Run unit tests
+        run: xvfb-run -a -s "-screen 0 1280x1024x24" ctest --test-dir build/titleTest --output-on-failure

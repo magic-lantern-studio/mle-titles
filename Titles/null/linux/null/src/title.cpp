@@ -45,6 +45,10 @@
 //#include <QScreen>
 //#include <QTimer>
 
+// Include system header files.
+#include <stdio.h>
+#include <sys/select.h>
+
 // Include Magic Lantern header files
 #include <mle/mlTypes.h>
 #include <mle/mlMalloc.h>
@@ -156,7 +160,14 @@ MlBoolean initEnv(int argc, void **argv)
 
     // Load the playprint.
     if (playprint != NULL)
+    {
         g_theTitle->m_dpp = mlLoadPlayprint(playprint, MLE_DPP_FINDPPLE);
+        if (g_theTitle->m_dpp == NULL)
+        {
+            fprintf(stderr, "null ERROR: cannot load the Digital Playprint %s.\n", playprint);
+            return(ML_FALSE);
+        }
+    }
     /*
     else
         g_theTitle->m_dpp = mlLoadPlayprint(
@@ -232,6 +243,9 @@ int mainLoop()
     // Get the application context for the stage.
     XtAppContext appContext = SoXt::getAppContext();
 
+    // The connection to the X server, to wait for events on.
+    const int connection = ConnectionNumber(SoXt::getDisplay());
+
     for (;;)
     {
         // Check for events and dispatch them if found.
@@ -252,6 +266,14 @@ int mainLoop()
         // Quit on title request.
         if (g_theTitle->m_quit == ML_TRUE)
             break;
+
+        // Wait for an event, for no more than a frame, so that the title does
+        // not use the processor while it has nothing to do.
+        fd_set readFds;
+        FD_ZERO(&readFds);
+        FD_SET(connection, &readFds);
+        struct timeval frame = { 0, 16000 };
+        select(connection + 1, &readFds, NULL, NULL, &frame);
     }
 
     return status;
