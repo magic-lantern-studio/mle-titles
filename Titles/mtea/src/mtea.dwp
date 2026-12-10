@@ -1,6 +1,16 @@
 #DWP 1.0 ascii 
-( Include $MLE_WORKPRINTS/Parts/sets/brender/workprints/MleBr3dSet.wpf )
+( SetDef +brender Mle3dSet
+	( HeaderFile mle/br3dset.h )
+	( PropertyDef position MlVector2 )
+	( PropertyDef size MlVector2 )
+)
+( SetDef +inventor Mle3dSet
+	( HeaderFile mle/iv3dset.h )
+)
 ( Stage +rehearsal +inventor inventor MleIvStage 
+	( Set teaSet Mle3dSet ) 
+) 
+( Stage +linux inventor MleIvStage 
 	( Set teaSet Mle3dSet ) 
 ) 
 ( Stage +brender +win32 brender MlePCBrStage 
@@ -53,6 +63,9 @@
 		( Media 0 geometry ../media/teapot.iv ) 
 	) 
 	( MediaRefTarget +rehearsal 0 
+		( Media 0 geometry ../media/teapot.iv ) 
+	) 
+	( MediaRefTarget +linux 0 
 		( Media 0 geometry ../media/teapot.iv ) 
 	) 
 ) 

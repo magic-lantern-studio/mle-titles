@@ -65,8 +65,11 @@ jobs:
       # The rehearsal parts of the HelloWorld and HelloCube titles (the
       # LabelWidget actor and role; the cube actor, role, set and stage),
       # the HelloWorld title, and the runtime Null title, whose sources and
-      # Digital Playprint are made by the mastering tools, and the runtime test
-      # title (Titles/test/linux/testTitle) that the unit tests run.
+      # Digital Playprint are made by the mastering tools, the runtime test
+      # title (Titles/test/linux/testTitle) that the unit tests run, and the
+      # mtea title: its SpinnerActor for the Rehearsal Player, then the runtime
+      # title (mastered from its workprint, which needs SpinnerActor's
+      # workprints installed).
       - name: Build and install the titles
         run: |
           set -e
@@ -76,7 +79,8 @@ jobs:
                    null/linux/null:null \
                    test/linux/testTitle:testTitle \
                    test/linux/testTitle/rehearsal:testTitleRehearsal \
-                   mtea/build/linux:mtea; do
+                   mtea/build/linux:mtea \
+                   mtea/linux:mteaRuntime; do
             src=Titles/${t%%:*}
             dir=build/${t##*:}
             cmake -S "$src" -B "$dir" -G "Unix Makefiles" \
