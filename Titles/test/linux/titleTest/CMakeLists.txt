@@ -28,7 +28,7 @@ endif()
 
 # What the tests run.
 foreach(program bin/rehearsal/player bin/runtime/null bin/runtime/null.dpp bin/runtime/testTitle bin/runtime/testTitle.dpp bin/gengroup
-    bin/rehearsal/helloWorld lib/rehearsal/LabelWidgetActor${POSTFIX}.so
+    bin/rehearsal/helloWorld bin/rehearsal/helloCube lib/rehearsal/LabelWidgetActor${POSTFIX}.so
     lib/rehearsal/CubeStage${POSTFIX}.so
     lib/rehearsal/TestActor${POSTFIX}.so)
   if (NOT EXISTS $ENV{MLE_ROOT}/${program})

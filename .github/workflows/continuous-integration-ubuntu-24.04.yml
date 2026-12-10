@@ -101,7 +101,8 @@ jobs:
 
       # The rehearsal parts of the HelloWorld and HelloCube titles (the
       # LabelWidget actor and role; the cube actor, role, set and stage),
-      # the HelloWorld title, and the runtime Null title, whose sources and
+      # the HelloCube program (linked with the cube stage, set and role), the
+      # HelloWorld title, and the runtime Null title, whose sources and
       # Digital Playprint are made by the mastering tools, the runtime test
       # title (Titles/test/linux/testTitle) that the unit tests run, and the
       # mtea title: its SpinnerActor for the Rehearsal Player, then the runtime
@@ -112,6 +113,7 @@ jobs:
           set -e
           for t in helloWorld/rehearsal/build/linux/LabelWidget:labelWidget \
                    helloCube/rehearsal/build/linux:helloCube \
+                   helloCube/rehearsal/build/linux/HelloCube:helloCubeProgram \
                    helloWorld/rehearsal/build/linux/HelloWorld:helloWorld \
                    null/linux/null:null \
                    test/linux/testTitle:testTitle \

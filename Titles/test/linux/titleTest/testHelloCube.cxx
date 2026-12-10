@@ -182,3 +182,66 @@ TEST(HelloCube, ThePlayerFailsOnAWorkprintThatNamesAStageThatDoesNotExist)
     EXPECT_ENDED(run);
     EXPECT_NE(run.status, 0) << run.describe();
 }
+
+//
+// The helloCube program, which plays the title as the player does.
+//
+
+TEST(HelloCubeProgram, TheProgramShowsTheCube)
+{
+    TemporaryDirectory directory;
+    ProgramCommand command = helloCube({ HELLOCUBE_WORKPRINT });
+    command.directory = directory.path();
+    command.seconds = 6;
+    command.capturePicture = true;
+    ProgramRun run = runProgram(command);
+
+    EXPECT_TRUE(run.timedOut) << run.describe();   // it plays until it is stopped
+    EXPECT_TRUE(run.windowSeen) << run.describe();
+    EXPECT_EQ(run.width, WIDTH) << run.describe();
+    EXPECT_EQ(run.height, HEIGHT) << run.describe();
+    EXPECT_TRUE(run.pictureTaken) << run.describe();
+    EXPECT_GT(pixelsOf(run, 0xff00), 1000u) << run.describe();
+    EXPECT_EQ(pixelsOf(run, 0xff0000), 0u) << run.describe();
+}
+
+static ProgramRun runHelloCubeWith(const std::vector<std::string> &arguments)
+{
+    TemporaryDirectory directory;
+    ProgramCommand command = helloCube(arguments);
+    command.directory = directory.path();
+    command.seconds = 10;
+    return runProgram(command);
+}
+
+TEST(HelloCubeProgram, FailsOnAWorkprintThatDoesNotExist)
+{
+    TemporaryDirectory directory;
+    ProgramRun run = runHelloCubeWith({ directory.path() + "/missing.dwp" });
+    EXPECT_ENDED(run);
+    EXPECT_NE(run.status, 0) << run.describe();
+}
+
+TEST(HelloCubeProgram, FailsOnAWorkprintWithAnError)
+{
+    TemporaryDirectory directory;
+    const std::string bad = directory.path() + "/bad.dwp";
+    std::ofstream(bad) << "( Bogus\n";
+    ProgramRun run = runHelloCubeWith({ bad });
+    EXPECT_ENDED(run);
+    EXPECT_NE(run.status, 0) << run.describe();
+    EXPECT_NE(run.output.find("DWP input error"), std::string::npos) << run.describe();
+}
+
+TEST(HelloCubeProgram, TheProgramEndsWhenTheWindowIsClosed)
+{
+    TemporaryDirectory directory;
+    ProgramCommand command = helloCube({ HELLOCUBE_WORKPRINT });
+    command.directory = directory.path();
+    command.closeWindow = true;
+    ProgramRun run = runProgram(command);
+
+    EXPECT_TRUE(run.closeAsked) << run.describe();
+    EXPECT_ENDED(run);
+    EXPECT_EQ(run.status, 0) << run.describe();
+}

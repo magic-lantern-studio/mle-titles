@@ -67,6 +67,13 @@ static inline ProgramCommand helloWorld(const std::vector<std::string> &argument
     return command;
 }
 
+static inline ProgramCommand helloCube(const std::vector<std::string> &arguments)
+{
+    ProgramCommand command = rehearsal(arguments);
+    command.program = mleRoot() + "/bin/rehearsal/helloCube";
+    return command;
+}
+
 // What the program did when it ended by itself: it did not crash or hang.
 #define EXPECT_ENDED(run) \
     EXPECT_FALSE((run).timedOut) << (run).describe(); \

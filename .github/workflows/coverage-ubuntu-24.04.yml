@@ -65,6 +65,7 @@ jobs:
           set -e
           for t in helloWorld/rehearsal/build/linux/LabelWidget:labelWidget \
                    helloCube/rehearsal/build/linux:helloCube \
+                   helloCube/rehearsal/build/linux/HelloCube:helloCubeProgram \
                    helloWorld/rehearsal/build/linux/HelloWorld:helloWorld \
                    null/linux/null:null \
                    test/linux/testTitle:testTitle \

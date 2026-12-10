@@ -188,7 +188,7 @@ int main(int argc, char **argv)
     envArgv[3] = NULL; // Currently no title specific data is utilized.
     envArgc = 4;
     if (! initEnv(envArgc,envArgv))
-        return FALSE;
+        return 1;
 
     // Main execution loop.
     retValue = mainLoop();

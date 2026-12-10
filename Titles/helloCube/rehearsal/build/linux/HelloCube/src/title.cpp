@@ -108,6 +108,11 @@ MlBoolean initEnv(int argc, void **argv)
 	// Load the Digital Workprint.
 	mleDwpInit();
 	g_workprint = mlLoadWorkprint(workprint);
+	if (g_workprint == NULL)
+	{
+		fprintf(stderr, "helloCube ERROR: cannot load the Digital Workprint %s.\n", workprint);
+		return ML_FALSE;
+	}
 
     // Initialize scheduler.
     g_theTitle->m_theScheduler = new MleScheduler;
@@ -131,7 +136,8 @@ MlBoolean initEnv(int argc, void **argv)
     new CubeStage();
     ((CubeStage *)MleStage::g_theStage)->init();
 
-	// Initialize the platform data.
+	// Initialize the platform data. The stage made it already: replace it.
+	delete (MleIvPlatformData *)g_theTitle->m_platformData;
 	g_theTitle->m_platformData = ((CubeStage *)MleStage::g_theStage)->initPlatform();
 
     // Load the first group.
