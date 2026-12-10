@@ -10,6 +10,9 @@ env:
   # Coin and SoXt, from the mle-parts third-party artifact.
   COIN_ROOT: ${{ github.workspace }}/coin_install
   SOXT_ROOT: ${{ github.workspace }}/soxt_install
+  # simage, built from the Magic Lantern fork. Coin loads it (libsimage.so)
+  # when a title runs, to read image files such as textures.
+  SIMAGE_ROOT: ${{ github.workspace }}/simage_install
 
 jobs:
   ubuntu-build:
@@ -25,14 +28,48 @@ jobs:
         uses: actions/checkout@v4
 
       # The X11, Motif and FreeImage libraries that the parts, Coin and SoXt
-      # need when a title is linked, and Python and zlib for the mastering
-      # tools.
+      # need when a title is linked, Python and zlib for the mastering
+      # tools, the image libraries for simage, and Xvfb to run the mtea
+      # runtime title.
       - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential cmake freeglut3-dev libfreeimage-dev \
             libx11-dev libxt-dev libxmu-dev libxi-dev libxpm-dev libmotif-dev \
-            python3-dev zlib1g-dev rsync
+            python3-dev zlib1g-dev rsync \
+            libgif-dev libjpeg-dev libpng-dev libtiff-dev xvfb xauth
+
+      - name: Checkout simage
+        id: simage
+        uses: actions/checkout@v4
+        with:
+          repository: magic-lantern-studio/simage
+          ref: magiclantern
+          submodules: recursive
+          path: simage
+
+      # The installed files are cached until the fork changes.
+      - name: Cache simage
+        id: simage-cache
+        uses: actions/cache@v4
+        with:
+          path: simage_install
+          key: simage-ubuntu-24.04-${{ steps.simage.outputs.commit }}
+
+      # Images only: the sound formats are not needed.
+      - name: Build simage
+        if: steps.simage-cache.outputs.cache-hit != 'true'
+        run: |
+          cmake -S simage -B simage_build -G "Unix Makefiles" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$SIMAGE_ROOT" \
+            -DSIMAGE_BUILD_EXAMPLES=OFF \
+            -DSIMAGE_BUILD_TESTS=OFF \
+            -DSIMAGE_LIBSNDFILE_SUPPORT=OFF \
+            -DSIMAGE_OGGVORBIS_SUPPORT=OFF
+          cmake --build simage_build --parallel 4
+          cmake --install simage_build
+          ls "$SIMAGE_ROOT"/lib/libsimage.so
 
       # The newest mle-parts actors artifact has the mle-core-mlert,
       # mle-core-dpp (with the mastering tools), mle-core-dwp, mle-core-math
@@ -90,6 +127,23 @@ jobs:
             cmake --build "$dir" --parallel 4
             cmake --install "$dir"
           done
+
+      # Coin reads the texture of the teapot (media/mandrill.rgb) with
+      # simage. Run the mtea runtime title for a few seconds: Coin must load
+      # simage, report no texture error, and the title must still be running
+      # when it is stopped.
+      - name: Run the mtea runtime title with simage
+        run: |
+          export LD_LIBRARY_PATH="$MLE_ROOT/lib/runtime:$MLE_ROOT/lib:$COIN_ROOT/lib:$SOXT_ROOT/lib:$SIMAGE_ROOT/lib"
+          set +e
+          COIN_DEBUG_DL=1 xvfb-run -a -s "-screen 0 1280x1024x24" \
+            timeout 5 "$MLE_ROOT/bin/runtime/mtea" "$MLE_ROOT/bin/runtime/mtea.dpp" > mtea.log 2>&1
+          status=$?
+          set -e
+          cat mtea.log
+          test $status -eq 124
+          grep -q '"libsimage.so" success' mtea.log
+          ! grep -iE "Coin (error|warning).*texture" mtea.log
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
