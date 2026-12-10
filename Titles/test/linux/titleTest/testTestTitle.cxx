@@ -193,6 +193,57 @@ TEST(TestTitle, PlaysFramesAtTheRateOfTheLoop)
     EXPECT_LT(run.cpuSeconds, 3.0) << run.describe();
 }
 
+// Coin keeps a timer of Xt for the sensors of its delay queue (as the redraw
+// of a scene graph that changes in each frame): the loop must run it without
+// waiting for an X event, which does not come when nothing happens on the
+// display, so that the frames go on.
+TEST(TestTitle, PlaysFramesWhileCoinHasSensorsToRun)
+{
+    TemporaryDirectory directory;
+    ProgramCommand command = testTitle(directory.path(), { TESTTITLE_PLAYPRINT }, "60");
+    command.settings.push_back("TITLE_TEST_SENSOR=1");
+    command.seconds = 10;
+    ProgramRun run = runProgram(command);
+    const std::string record = read(fs::path(directory.path()) / "record");
+
+    EXPECT_FALSE(run.timedOut) << run.describe() << "frames: " << lines(record, "frame 1 60");
+    EXPECT_EQ(run.status, 0) << run.describe();
+    EXPECT_EQ(lines(record, "frame 1 60"), 1) << "the last frame was not played";
+}
+
+// The sensors of the delay queue (as the redraw of the stage) are run in each
+// frame, not only when the timer of the queue of Coin (1/12 second) is due.
+TEST(TestTitle, RunsTheSensorsOfCoinInEachFrame)
+{
+    TemporaryDirectory directory;
+    ProgramCommand command = testTitle(directory.path(), { TESTTITLE_PLAYPRINT }, "120");
+    command.settings.push_back("TITLE_TEST_SENSOR=1");
+    command.seconds = 15;
+    ProgramRun run = runProgram(command);
+    const std::string record = read(fs::path(directory.path()) / "record");
+
+    EXPECT_FALSE(run.timedOut) << run.describe();
+    EXPECT_EQ(lines(record, "frame 1 120"), 1) << "the last frame was not played";
+    // The sensor that is scheduled in the last frame may not be run.
+    EXPECT_GE(lines(record, "sensor 1"), 110) << "sensor runs: " << lines(record, "sensor 1");
+}
+
+// An event of the window (here, the close of the window manager) is handled
+// at once, while the title plays frames and runs the sensors of Coin.
+TEST(TestTitle, HandlesAnEventAtOnceWhilePlayingFrames)
+{
+    TemporaryDirectory directory;
+    ProgramCommand command = testTitle(directory.path(), { TESTTITLE_PLAYPRINT }, "2000000000");
+    command.settings.push_back("TITLE_TEST_SENSOR=1");
+    command.closeWindow = true;
+    ProgramRun run = runProgram(command);
+
+    EXPECT_TRUE(run.closeAsked) << run.describe();
+    EXPECT_EQ(run.status, 0) << run.describe();
+    EXPECT_GE(run.closeSeconds, 0.0) << run.describe();
+    EXPECT_LT(run.closeSeconds, 0.5) << run.describe();
+}
+
 TEST(TestTitle, FailsOnAPlayprintThatIsNotOne)
 {
     TemporaryDirectory directory;

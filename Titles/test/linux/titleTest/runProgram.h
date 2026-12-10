@@ -53,6 +53,7 @@ struct ProgramRun
     bool windowSeen;        // a window of the stage was shown
     int width, height;      // its size, when it was last seen
     bool closeAsked;        // the window was asked to close
+    double closeSeconds;    // from then until the program ended, or -1
     bool pictureTaken;      // the window was captured (see capturePicture)
     std::string picture;    // its pixels, 4 bytes each
     unsigned colors;        // the number of different colors in it

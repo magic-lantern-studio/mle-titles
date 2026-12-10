@@ -163,12 +163,20 @@ int mainLoop(void)
 
     for (;;)
     {
-        // Check for events and dispatch them if found.
-        while (XtAppPending(appContext))
+        // Check for events and dispatch them if found. What is pending may be
+        // only a timer (Coin has one for its delay queue): it is run on its
+        // own, for nextEvent would wait for an X event after running it.
+        XtInputMask pending;
+        while ((pending = XtAppPending(appContext)) != 0)
         {
-            XEvent event;
-            SoXt::nextEvent(appContext, &event);
-            Boolean dispatched = SoXt::dispatchEvent(&event);
+            if (pending & XtIMXEvent)
+            {
+                XEvent event;
+                SoXt::nextEvent(appContext, &event);
+                Boolean dispatched = SoXt::dispatchEvent(&event);
+            }
+            else
+                XtAppProcessEvent(appContext, pending);
         }
 #if 0
         while (XtAppPending(appContext))

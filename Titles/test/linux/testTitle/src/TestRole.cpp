@@ -37,6 +37,12 @@
 //
 // COPYRIGHT_END
 
+#include <stdlib.h>
+
+#if defined(MLE_DIGITAL_PLAYPRINT)
+#include <Inventor/sensors/SoOneShotSensor.h>
+#endif
+
 #include "mle/MleDirector.h"
 #include "mle/MleScheduler.h"
 
@@ -44,18 +50,38 @@
 
 MLE_ROLE_SOURCE(TestRole, MleRole)
 
+#if defined(MLE_DIGITAL_PLAYPRINT)
+// The sensor stands for the redraw of a scene graph: it records each time
+// that it is run, for the role that scheduled it.
+static void sensorRun(void *data, SoSensor *)
+{
+    TestRole *role = (TestRole *)data;
+    testTitleRecord("sensor", ((TestActor *)role->getActor())->id);
+}
+#endif
+
 TestRole::TestRole(MleActor *actor) : MleRole(actor), m_frame(0)
 {
+#if defined(MLE_DIGITAL_PLAYPRINT)
+    m_sensor = getenv("TITLE_TEST_SENSOR") ? new SoOneShotSensor(sensorRun, this) : NULL;
+#endif
     g_theTitle->m_theScheduler->insertFunc(PHASE_ROLE, frame, this, this);
 }
 
 TestRole::~TestRole()
 {
     g_theTitle->m_theScheduler->remove(this);
+#if defined(MLE_DIGITAL_PLAYPRINT)
+    delete m_sensor;
+#endif
 }
 
 void TestRole::frame(void *data)
 {
     TestRole *role = (TestRole *)data;
     testTitleRecord("role", ((TestActor *)role->getActor())->id, ++role->m_frame);
+#if defined(MLE_DIGITAL_PLAYPRINT)
+    if (role->m_sensor)
+        role->m_sensor->schedule();
+#endif
 }

@@ -90,7 +90,13 @@ class TestActor : public MleActor
     int m_frame;
 };
 
-// A role that records each frame, for the actor that it is of.
+#if defined(MLE_DIGITAL_PLAYPRINT)
+class SoOneShotSensor;
+#endif
+
+// A role that records each frame, for the actor that it is of. In the runtime
+// title, with TITLE_TEST_SENSOR set, it also schedules a sensor of the delay
+// queue of Coin in each frame, as a change to a scene graph does.
 class TestRole : public MleRole
 {
     MLE_ROLE_HEADER(TestRole);
@@ -102,6 +108,9 @@ class TestRole : public MleRole
   private:
     static void frame(void *data);
     int m_frame;
+#if defined(MLE_DIGITAL_PLAYPRINT)
+    SoOneShotSensor *m_sensor;
+#endif
 };
 
 // A set that records the roles that are attached to it.

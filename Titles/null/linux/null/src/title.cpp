@@ -48,6 +48,7 @@
 // Include system header files.
 #include <stdio.h>
 #include <sys/select.h>
+#include <chrono>
 
 // Include Magic Lantern header files
 #include <mle/mlTypes.h>
@@ -76,6 +77,8 @@
 //#include "mle/qt/qtstage.h"
 // Include Open Inventor header files.
 #include <Inventor/Xt/SoXt.h>
+#include <Inventor/SoDB.h>
+#include <Inventor/sensors/SoSensorManager.h>
 
 // Include title header files.
 
@@ -224,6 +227,26 @@ static void _processScheduledPhases(void)
 }
 
 
+// Handle the X events and the Xt timers that are pending, without waiting.
+// What is pending may be only a timer (Coin has one for its delay queue): it
+// is run on its own, for nextEvent would wait for an X event after running it.
+static void _processXtEvents(XtAppContext appContext)
+{
+    XtInputMask pending;
+    while ((pending = XtAppPending(appContext)) != 0)
+    {
+        if (pending & XtIMXEvent)
+        {
+            XEvent event;
+            SoXt::nextEvent(appContext, &event);
+            Boolean dispatched = SoXt::dispatchEvent(&event);
+        }
+        else
+            XtAppProcessEvent(appContext, pending);
+    }
+}
+
+
 // Main loop of execution.
 //int mainLoop(const QGuiApplication &app)
 int mainLoop()
@@ -247,15 +270,14 @@ int mainLoop()
     // The connection to the X server, to wait for events on.
     const int connection = ConnectionNumber(SoXt::getDisplay());
 
+    // The length of a frame (60 frames a second), and when the next is due.
+    const std::chrono::microseconds frameLength(16667);
+    std::chrono::steady_clock::time_point nextFrame = std::chrono::steady_clock::now();
+
     for (;;)
     {
-        // Check for events and dispatch them if found.
-        while (XtAppPending(appContext))
-        {
-            XEvent event;
-            SoXt::nextEvent(appContext, &event);
-            Boolean dispatched = SoXt::dispatchEvent(&event);
-        }
+        // Handle the input first, so that the frame acts on it.
+        _processXtEvents(appContext);
 #if 0
         while (XtAppPending(appContext))
             XtAppProcessEvent(appContext,XtIMAll);
@@ -268,13 +290,36 @@ int mainLoop()
         if (g_theTitle->m_quit == ML_TRUE)
             break;
 
-        // Wait for an event, for no more than a frame, so that the title does
-        // not use the processor while it has nothing to do.
-        fd_set readFds;
-        FD_ZERO(&readFds);
-        FD_SET(connection, &readFds);
-        struct timeval frame = { 0, 16000 };
-        select(connection + 1, &readFds, NULL, NULL, &frame);
+        // Draw: run the sensors of the delay queue of Coin, as the redraw of
+        // the stage. Xt runs them only when it waits (and on a timer of 1/12
+        // second), and this loop does its own waiting.
+        SoDB::getSensorManager()->processDelayQueue(TRUE);
+
+        // Wait until the next frame is due, so that the title does not use the
+        // processor while it has nothing to do, but handle each event as soon
+        // as it comes, so that the input is not held up by the frame. A frame
+        // that is late is followed at once by the next, with no catching up.
+        nextFrame += frameLength;
+        const std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+        if (nextFrame < now)
+            nextFrame = now;
+        for (;;)
+        {
+            _processXtEvents(appContext);
+            if (g_theTitle->m_quit == ML_TRUE)
+                break;
+            const long left = (long)std::chrono::duration_cast<std::chrono::microseconds>(
+                nextFrame - std::chrono::steady_clock::now()).count();
+            if (left <= 0)
+                break;
+            fd_set readFds;
+            FD_ZERO(&readFds);
+            FD_SET(connection, &readFds);
+            struct timeval wait = { 0, (suseconds_t)left };
+            select(connection + 1, &readFds, NULL, NULL, &wait);
+        }
+        if (g_theTitle->m_quit == ML_TRUE)
+            break;
     }
 
     return status;

@@ -55,6 +55,8 @@
 
 #if defined(__linux__)
 #include <X11/IntrinsicP.h>
+#include <sys/select.h>
+#include <chrono>
 #endif /* __linux__ */
 
 // Include Inventor header files.
@@ -121,11 +123,20 @@ static void _processXtEvents()
     // Get the application context for the stage.
     XtAppContext appContext = SoXt::getAppContext();
 
-    while (XtAppPending(appContext))
+    // What is pending may be only a timer (Coin has one for its delay
+    // queue): it is run on its own, for nextEvent would wait for an X event
+    // after running it.
+    XtInputMask pending;
+    while ((pending = XtAppPending(appContext)) != 0)
     {
-        XEvent event;
-        SoXt::nextEvent(appContext, &event);
-        Boolean dispatched = SoXt::dispatchEvent(&event);
+        if (pending & XtIMXEvent)
+        {
+            XEvent event;
+            SoXt::nextEvent(appContext, &event);
+            Boolean dispatched = SoXt::dispatchEvent(&event);
+        }
+        else
+            XtAppProcessEvent(appContext, pending);
     }
 #if 0
     // Check for events and dispatch them if found.
@@ -399,7 +410,33 @@ CubeStage::update(CubeStage * stage)
     stage->m_viewer->render();
 
 #if defined(__linux__)
-    _processXtEvents();
+    // Wait until the next frame is due (60 frames a second), so that the
+    // title does not use the processor while it has nothing to do, but handle
+    // each event as soon as it comes, so that the input is not held up by the
+    // frame. A frame that is late is followed at once by the next, with no
+    // catching up.
+    static const std::chrono::microseconds frameLength(16667);
+    static std::chrono::steady_clock::time_point nextFrame = std::chrono::steady_clock::now();
+    nextFrame += frameLength;
+    const std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+    if (nextFrame < now)
+        nextFrame = now;
+    const int connection = stage->getFD();
+    for (;;)
+    {
+        _processXtEvents();
+        if (g_theTitle->m_quit)
+            break;
+        const long left = (long)std::chrono::duration_cast<std::chrono::microseconds>(
+            nextFrame - std::chrono::steady_clock::now()).count();
+        if (left <= 0)
+            break;
+        fd_set readFds;
+        FD_ZERO(&readFds);
+        FD_SET(connection, &readFds);
+        struct timeval wait = { 0, (suseconds_t)left };
+        select(connection + 1, &readFds, NULL, NULL, &wait);
+    }
 #endif /* __linux__ */
 #if defined(WIN32)
     MSG msg;

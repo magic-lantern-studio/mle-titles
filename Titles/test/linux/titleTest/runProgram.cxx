@@ -176,7 +176,7 @@ static void takePicture(Display *display, Window window, ProgramRun &run)
 
 ProgramRun runProgram(const ProgramCommand &command)
 {
-    ProgramRun run = { false, -1, 0, "", 0.0, false, 0, 0, false, false, "", 0, 0 };
+    ProgramRun run = { false, -1, 0, "", 0.0, false, 0, 0, false, -1.0, false, "", 0, 0 };
 
     std::vector<char *> argv = { (char *)command.program.c_str() };
     for (const std::string &argument : command.arguments)
@@ -218,7 +218,7 @@ ProgramRun runProgram(const ProgramCommand &command)
     // Read the output until the program closes it, or the time is over.
     using clock = std::chrono::steady_clock;
     const auto end = clock::now() + std::chrono::seconds(command.seconds);
-    clock::time_point seen;
+    clock::time_point seen, closed;
     bool pictureStable = false;
     std::string lastPicture;
     for (;;)
@@ -254,6 +254,7 @@ ProgramRun runProgram(const ProgramCommand &command)
                 {
                     closeWindow(display, window);
                     run.closeAsked = true;
+                    closed = clock::now();
                 }
             }
         }
@@ -272,7 +273,11 @@ ProgramRun runProgram(const ProgramCommand &command)
         char buffer[4096];
         ssize_t count = waited < 0 ? -1 : read(out[0], buffer, sizeof(buffer));
         if (count <= 0)
+        {
+            if (run.closeAsked)
+                run.closeSeconds = std::chrono::duration<double>(clock::now() - closed).count();
             break;
+        }
         run.output.append(buffer, count);
     }
     close(out[0]);
