@@ -33,8 +33,9 @@
 
 # The SpinnerActor of the mtea title, for the Linux Rehearsal Player: a module
 # that the player loads by the name of its class to play mtea.dwp (the same
-# target as the autotools build in this directory). The mtea title has no Linux
-# runtime title: the Windows title uses the BRender stage.
+# target as the autotools build in this directory). The Linux runtime title is
+# built in Titles/mtea/linux; its mastering needs the SpinnerActor workprints
+# that this project installs, so install this project first.
 #
 #   cmake -S Titles/mtea/build/linux -B build/mtea \
 #         -DCMAKE_BUILD_TYPE=Release \
