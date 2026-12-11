@@ -20,3 +20,18 @@
 **/ltmain.sh
 **/depcomp
 **/exampleProgram
+
+## Linux CMake: the Release and Debug build folders of mle-core-env/build/linux/Makefile.titles
+
+/Titles/helloWorld/rehearsal/build/linux/*_release/
+/Titles/helloWorld/rehearsal/build/linux/*_debug/
+/Titles/helloCube/rehearsal/build/*_release/
+/Titles/helloCube/rehearsal/build/*_debug/
+/Titles/helloCube/rehearsal/build/linux/*_release/
+/Titles/helloCube/rehearsal/build/linux/*_debug/
+/Titles/mtea/build/*_release/
+/Titles/mtea/build/*_debug/
+/Titles/mtea/*_release/
+/Titles/mtea/*_debug/
+/Titles/null/linux/*_release/
+/Titles/null/linux/*_debug/
