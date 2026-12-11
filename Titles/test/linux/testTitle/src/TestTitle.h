@@ -69,9 +69,9 @@ inline void testTitleRecord(const char *what, int a = -1, int b = -1)
 
 // An actor that records its initialisation and each frame. The actor that is
 // initialised first ends the title.
-class TestActor : public MleActor
+class TestTitleActor : public MleActor
 {
-    MLE_ACTOR_HEADER(TestActor);
+    MLE_ACTOR_HEADER(TestTitleActor);
 
   public:
     // The tables of the title, as well as the workprint, use these.
@@ -80,13 +80,13 @@ class TestActor : public MleActor
 
     MLE_ACTOR_PROPERTY(int, id, getIdProperty, setIdProperty)
 
-    TestActor();
-    virtual ~TestActor();
+    TestTitleActor();
+    virtual ~TestTitleActor();
     virtual void init(void);
 
   private:
     static void frame(void *data);
-    static TestActor *s_leader;
+    static TestTitleActor *s_leader;
     int m_frame;
 };
 
@@ -97,13 +97,13 @@ class SoOneShotSensor;
 // A role that records each frame, for the actor that it is of. In the runtime
 // title, with TITLE_TEST_SENSOR set, it also schedules a sensor of the delay
 // queue of Coin in each frame, as a change to a scene graph does.
-class TestRole : public MleRole
+class TestTitleRole : public MleRole
 {
-    MLE_ROLE_HEADER(TestRole);
+    MLE_ROLE_HEADER(TestTitleRole);
 
   public:
-    TestRole(MleActor *actor);
-    virtual ~TestRole();
+    TestTitleRole(MleActor *actor);
+    virtual ~TestTitleRole();
 
   private:
     static void frame(void *data);
@@ -114,9 +114,9 @@ class TestRole : public MleRole
 };
 
 // A set that records the roles that are attached to it.
-class TestSet : public MleSet
+class TestTitleSet : public MleSet
 {
-    MLE_SET_HEADER(TestSet);
+    MLE_SET_HEADER(TestTitleSet);
 
   public:
     virtual void init(void);

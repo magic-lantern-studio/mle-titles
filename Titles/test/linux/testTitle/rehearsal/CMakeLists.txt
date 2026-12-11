@@ -95,9 +95,9 @@ function(add_module name source)
   install(TARGETS ${name} LIBRARY DESTINATION lib/rehearsal)
 endfunction()
 
-add_module(TestActor ../src/TestActor.cpp)
-add_module(TestRole ../src/TestRole.cpp)
-add_module(TestSet ../src/TestSet.cpp)
+add_module(TestTitleActor ../src/TestTitleActor.cpp)
+add_module(TestTitleRole ../src/TestTitleRole.cpp)
+add_module(TestTitleSet ../src/TestTitleSet.cpp)
 
 # Uninstall the modules
 add_custom_target("uninstall" COMMENT "Uninstall installed files")

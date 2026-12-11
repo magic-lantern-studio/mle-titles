@@ -1,7 +1,7 @@
 /**
- * @file TestActor.cpp
+ * @file TestTitleSet.cpp
  *
- * The actor of the test title.
+ * The set of the test title.
  */
 
 // COPYRIGHT_BEGIN
@@ -38,62 +38,26 @@
 // COPYRIGHT_END
 
 #ifdef MLE_DIGITAL_WORKPRINT
-#include "mle/MleActorClass.h"
+#include "mle/MleSetClass.h"
 #endif /* MLE_DIGITAL_WORKPRINT */
-#include "mle/MleDirector.h"
-#include "mle/MleScheduler.h"
 
 #include "TestTitle.h"
 
-MLE_ACTOR_SOURCE(TestActor, MleActor)
-
-TestActor *TestActor::s_leader = NULL;
+MLE_SET_SOURCE(TestTitleSet, MleSet)
 
 #ifdef MLE_DIGITAL_WORKPRINT
-void TestActor::initClass(void)
+void TestTitleSet::initClass(void)
 {
-    mleRegisterActorClass(TestActor, MleActor);
-    mleRegisterActorMember(TestActor, id, int);
+    mleRegisterSetClass(TestTitleSet, MleSet);
 }
 #endif /* MLE_DIGITAL_WORKPRINT */
 
-void TestActor::getProperty(MleObject *object, const char *name, unsigned char **value)
+void TestTitleSet::init(void)
 {
-    if (strcmp("id", name) == 0)
-        *((int *)value) = ((TestActor *)object)->getIdProperty();
+    testTitleRecord("set init");
 }
 
-void TestActor::setProperty(MleObject *object, const char *name, unsigned char *value)
+void TestTitleSet::attach(MleRole *, MleRole *child)
 {
-    if (strcmp("id", name) == 0)
-        ((TestActor *)object)->setIdProperty(*((int *)value));
-}
-
-TestActor::TestActor() : id(0), m_frame(0)
-{
-}
-
-TestActor::~TestActor()
-{
-    g_theTitle->m_theScheduler->remove(this);
-    if (s_leader == this)
-        s_leader = NULL;
-}
-
-void TestActor::init(void)
-{
-    testTitleRecord("init", id);
-    if (s_leader == NULL)
-        s_leader = this;
-    g_theTitle->m_theScheduler->insertFunc(PHASE_ACTOR, frame, this, this);
-}
-
-void TestActor::frame(void *data)
-{
-    TestActor *actor = (TestActor *)data;
-    const char *frames = getenv("TITLE_TEST_FRAMES");
-
-    testTitleRecord("frame", actor->id, ++actor->m_frame);
-    if (actor == s_leader && actor->m_frame >= (frames ? atoi(frames) : 1))
-        g_theTitle->m_quit = TRUE;
+    testTitleRecord("attach", ((TestTitleActor *)child->getActor())->id);
 }

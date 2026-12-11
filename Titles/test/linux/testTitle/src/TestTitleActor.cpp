@@ -1,7 +1,7 @@
 /**
- * @file TestRole.cpp
+ * @file TestTitleActor.cpp
  *
- * The role of the test title.
+ * The actor of the test title.
  */
 
 // COPYRIGHT_BEGIN
@@ -37,51 +37,63 @@
 //
 // COPYRIGHT_END
 
-#include <stdlib.h>
-
-#if defined(MLE_DIGITAL_PLAYPRINT)
-#include <Inventor/sensors/SoOneShotSensor.h>
-#endif
-
+#ifdef MLE_DIGITAL_WORKPRINT
+#include "mle/MleActorClass.h"
+#endif /* MLE_DIGITAL_WORKPRINT */
 #include "mle/MleDirector.h"
 #include "mle/MleScheduler.h"
 
 #include "TestTitle.h"
 
-MLE_ROLE_SOURCE(TestRole, MleRole)
+MLE_ACTOR_SOURCE(TestTitleActor, MleActor)
 
-#if defined(MLE_DIGITAL_PLAYPRINT)
-// The sensor stands for the redraw of a scene graph: it records each time
-// that it is run, for the role that scheduled it.
-static void sensorRun(void *data, SoSensor *)
+TestTitleActor *TestTitleActor::s_leader = NULL;
+
+#ifdef MLE_DIGITAL_WORKPRINT
+void TestTitleActor::initClass(void)
 {
-    TestRole *role = (TestRole *)data;
-    testTitleRecord("sensor", ((TestActor *)role->getActor())->id);
+    mleRegisterActorClass(TestTitleActor, MleActor);
+    mleRegisterActorMember(TestTitleActor, id, int);
 }
-#endif
+#endif /* MLE_DIGITAL_WORKPRINT */
 
-TestRole::TestRole(MleActor *actor) : MleRole(actor), m_frame(0)
+void TestTitleActor::getProperty(MleObject *object, const char *name, unsigned char **value)
 {
-#if defined(MLE_DIGITAL_PLAYPRINT)
-    m_sensor = getenv("TITLE_TEST_SENSOR") ? new SoOneShotSensor(sensorRun, this) : NULL;
-#endif
-    g_theTitle->m_theScheduler->insertFunc(PHASE_ROLE, frame, this, this);
+    if (strcmp("id", name) == 0)
+        *((int *)value) = ((TestTitleActor *)object)->getIdProperty();
 }
 
-TestRole::~TestRole()
+void TestTitleActor::setProperty(MleObject *object, const char *name, unsigned char *value)
+{
+    if (strcmp("id", name) == 0)
+        ((TestTitleActor *)object)->setIdProperty(*((int *)value));
+}
+
+TestTitleActor::TestTitleActor() : id(0), m_frame(0)
+{
+}
+
+TestTitleActor::~TestTitleActor()
 {
     g_theTitle->m_theScheduler->remove(this);
-#if defined(MLE_DIGITAL_PLAYPRINT)
-    delete m_sensor;
-#endif
+    if (s_leader == this)
+        s_leader = NULL;
 }
 
-void TestRole::frame(void *data)
+void TestTitleActor::init(void)
 {
-    TestRole *role = (TestRole *)data;
-    testTitleRecord("role", ((TestActor *)role->getActor())->id, ++role->m_frame);
-#if defined(MLE_DIGITAL_PLAYPRINT)
-    if (role->m_sensor)
-        role->m_sensor->schedule();
-#endif
+    testTitleRecord("init", id);
+    if (s_leader == NULL)
+        s_leader = this;
+    g_theTitle->m_theScheduler->insertFunc(PHASE_ACTOR, frame, this, this);
+}
+
+void TestTitleActor::frame(void *data)
+{
+    TestTitleActor *actor = (TestTitleActor *)data;
+    const char *frames = getenv("TITLE_TEST_FRAMES");
+
+    testTitleRecord("frame", actor->id, ++actor->m_frame);
+    if (actor == s_leader && actor->m_frame >= (frames ? atoi(frames) : 1))
+        g_theTitle->m_quit = TRUE;
 }

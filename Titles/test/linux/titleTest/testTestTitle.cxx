@@ -112,7 +112,7 @@ TEST(TestTitleMastering, MakesTheTablesAndThePlayprintOfTheWorkprint)
 
     // The tables have the classes of the workprint, and the ids its actors.
     const std::string tables = read(gen / "mltables.cxx");
-    for (const char *name : { "_mlCreateTestActor", "_mlCreateTestRole", "_mlCreateTestSet" })
+    for (const char *name : { "_mlCreateTestTitleActor", "_mlCreateTestTitleRole", "_mlCreateTestTitleSet" })
         EXPECT_NE(tables.find(name), std::string::npos) << name;
     const std::string actors = read(gen / "actorid.h");
     for (const char *name : { "first", "second", "third" })

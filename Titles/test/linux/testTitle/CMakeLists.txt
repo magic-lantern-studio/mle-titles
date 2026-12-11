@@ -31,10 +31,10 @@
 #
 # COPYRIGHT_END
 
-# A runtime title with content, for the tests: three actors of TestActor, two
-# with a TestRole on a TestSet, which record what they do. The program (main,
-# title.cpp and callback.cpp, from the Null title) and the parts of the test
-# are in src, and the generated sources and the Digital Playprint are
+# A runtime title with content, for the tests: three actors of TestTitleActor,
+# two with a TestTitleRole on a TestTitleSet, which record what they do. The
+# program (main, title.cpp and callback.cpp, from the Null title) and the parts
+# of the test are in src, and the generated sources and the Digital Playprint are
 # made from workprints/testTitle.dwp with the mastering tools of mle-core-dpp:
 #
 #   cmake -S Titles/test/linux/testTitle -B build/testTitle \
@@ -167,9 +167,9 @@ add_executable(testTitle
   src/main.cpp
   src/callback.cpp
   src/title.cpp
-  src/TestActor.cpp
-  src/TestRole.cpp
-  src/TestSet.cpp
+  src/TestTitleActor.cpp
+  src/TestTitleRole.cpp
+  src/TestTitleSet.cpp
   ${GEN_DIR}/mlchunk.cxx
   ${GEN_DIR}/mltables.cxx)
 target_include_directories(testTitle PRIVATE ${GEN_DIR} src $ENV{MLE_ROOT}/include
