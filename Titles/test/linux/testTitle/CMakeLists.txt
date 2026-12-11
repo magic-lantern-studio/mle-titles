@@ -32,9 +32,9 @@
 # COPYRIGHT_END
 
 # A runtime title with content, for the tests: three actors of TestActor, two
-# with a TestRole on a TestSet, which record what they do. The title is the
-# program of the Null title (its main, title.cpp and callback.cpp) with the
-# parts of the test, and the generated sources and the Digital Playprint are
+# with a TestRole on a TestSet, which record what they do. The program (main,
+# title.cpp and callback.cpp, from the Null title) and the parts of the test
+# are in src, and the generated sources and the Digital Playprint are
 # made from workprints/testTitle.dwp with the mastering tools of mle-core-dpp:
 #
 #   cmake -S Titles/test/linux/testTitle -B build/testTitle \
@@ -162,18 +162,17 @@ add_compile_definitions(
     $<$<CONFIG:Debug>:MLE_DEBUG>)
 
 # The title. --no-as-needed keeps the libraries that only the modules use
-# (Coin, SoXt). The main, the loop and the events are those of the Null title.
-set(NULL_SRC ${CMAKE_CURRENT_SOURCE_DIR}/../../../null/linux/null/src)
+# (Coin, SoXt).
 add_executable(testTitle
-  ${NULL_SRC}/main.cpp
-  ${NULL_SRC}/callback.cpp
-  ${NULL_SRC}/title.cpp
+  src/main.cpp
+  src/callback.cpp
+  src/title.cpp
   src/TestActor.cpp
   src/TestRole.cpp
   src/TestSet.cpp
   ${GEN_DIR}/mlchunk.cxx
   ${GEN_DIR}/mltables.cxx)
-target_include_directories(testTitle PRIVATE ${GEN_DIR} src ${NULL_SRC} $ENV{MLE_ROOT}/include
+target_include_directories(testTitle PRIVATE ${GEN_DIR} src $ENV{MLE_ROOT}/include
   ${COIN_INCLUDE_DIR} ${SOXT_INCLUDE_DIR})
 target_link_options(testTitle PRIVATE -Wl,--no-as-needed -L${PARTS_LIB_DIR})
 target_link_libraries(testTitle
