@@ -1,0 +1,141 @@
+.TH "CubeStage" 3 "Version 1.0.0" "mle-titles" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+CubeStage
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <CubeStage\&.h>\fP
+.PP
+Inherits MleStage\&.
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "struct \fB_SetInfo\fP"
+.br
+.in -1c
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBCubeStage\fP (void)"
+.br
+.ti -1c
+.RI "virtual \fB~CubeStage\fP (void)"
+.br
+.ti -1c
+.RI "void \fBinit\fP (void)"
+.br
+.ti -1c
+.RI "virtual MleSchedulerItem * \fBaddSet\fP (void(*render)(MleSet *), MleSet *set)"
+.br
+.ti -1c
+.RI "virtual void \fBremoveSet\fP (MleSet *set)"
+.br
+.ti -1c
+.RI "void * \fBinitPlatform\fP (void)"
+.br
+.ti -1c
+.RI "virtual int \fBgetFD\fP (void)"
+.br
+.ti -1c
+.RI "virtual Window \fBgetWindow\fP (void)"
+.br
+.ti -1c
+.RI "virtual Display * \fBgetDisplay\fP (void)"
+.br
+.in -1c
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static void \fBgetProperty\fP (MleObject *object, const char *name, unsigned char **value)"
+.br
+.ti -1c
+.RI "static void \fBsetProperty\fP (MleObject *object, const char *name, unsigned char *value)"
+.br
+.in -1c
+.SS "Protected Types"
+
+.in +1c
+.ti -1c
+.RI "typedef struct \fBCubeStage::_SetInfo\fP \fBSetInfo\fP"
+.br
+.in -1c
+.SS "Static Protected Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static void \fBupdate\fP (\fBCubeStage\fP *stage)"
+.br
+.ti -1c
+.RI "static void \fBsetCB\fP (void *data, SoAction *action)"
+.br
+.ti -1c
+.RI "static int \fBeventHandler\fP (\fBCubeStage\fP *stage, XAnyEvent *event)"
+.br
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "SoXtRenderArea * \fBm_viewer\fP"
+.br
+.ti -1c
+.RI "SoSelection * \fBm_root\fP"
+.br
+.ti -1c
+.RI "SoSeparator * \fBm_sets\fP"
+.br
+.in -1c
+.SH "Member Typedef Documentation"
+.PP 
+.SS "typedef struct \fBCubeStage::_SetInfo\fP \fBCubeStage::SetInfo\fP\fR [protected]\fP"
+
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "CubeStage::CubeStage (void)"
+
+.SS "CubeStage::~CubeStage (void)\fR [virtual]\fP"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "MleSchedulerItem * CubeStage::addSet (void(*)(MleSet *) render, MleSet * set)\fR [virtual]\fP"
+
+.SS "int CubeStage::eventHandler (\fBCubeStage\fP * stage, XAnyEvent * event)\fR [static]\fP, \fR [protected]\fP"
+
+.SS "Display * CubeStage::getDisplay (void)\fR [virtual]\fP"
+
+.SS "int CubeStage::getFD (void)\fR [virtual]\fP"
+
+.SS "void CubeStage::getProperty (MleObject * object, const char * name, unsigned char ** value)\fR [static]\fP"
+
+.SS "Window CubeStage::getWindow (void)\fR [virtual]\fP"
+
+.SS "void CubeStage::init (void)"
+
+.SS "void * CubeStage::initPlatform (void)"
+
+.SS "void CubeStage::removeSet (MleSet * set)\fR [virtual]\fP"
+
+.SS "void CubeStage::setCB (void * data, SoAction * action)\fR [static]\fP, \fR [protected]\fP"
+
+.SS "void CubeStage::setProperty (MleObject * object, const char * name, unsigned char * value)\fR [static]\fP"
+
+.SS "void CubeStage::update (\fBCubeStage\fP * stage)\fR [static]\fP, \fR [protected]\fP"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "SoSelection* CubeStage::m_root\fR [protected]\fP"
+
+.SS "SoSeparator* CubeStage::m_sets\fR [protected]\fP"
+
+.SS "SoXtRenderArea* CubeStage::m_viewer\fR [protected]\fP"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-titles from the source code\&.

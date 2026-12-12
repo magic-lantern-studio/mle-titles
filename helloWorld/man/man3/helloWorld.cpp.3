@@ -1,0 +1,138 @@
+.TH "rehearsal/build/linux/HelloWorld/src/helloWorld.cpp" 3 "Version 1.0.0" "mle-titles" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+rehearsal/build/linux/HelloWorld/src/helloWorld.cpp
+.SH SYNOPSIS
+.br
+.PP
+\fR#include <string\&.h>\fP
+.br
+\fR#include <stdio\&.h>\fP
+.br
+\fR#include <stdlib\&.h>\fP
+.br
+\fR#include <iostream>\fP
+.br
+\fR#include <unistd\&.h>\fP
+.br
+\fR#include 'mle/mlMalloc\&.h'\fP
+.br
+\fR#include 'mle/mlFileio\&.h'\fP
+.br
+\fR#include 'mle/mlAssert\&.h'\fP
+.br
+\fR#include 'mle/mlTypes\&.h'\fP
+.br
+\fR#include 'mle/MleDirector\&.h'\fP
+.br
+\fR#include 'mle/MleEventDispatcher\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "struct \fB_pattern\fP"
+.br
+.ti -1c
+.RI "struct \fB_ArgStruct\fP"
+.br
+.in -1c
+.SS "Typedefs"
+
+.in +1c
+.ti -1c
+.RI "typedef struct \fB_pattern\fP \fBPattern\fP"
+.br
+.ti -1c
+.RI "typedef struct \fB_ArgStruct\fP \fBArgStruct\fP"
+.br
+.in -1c
+.SS "Functions"
+
+.in +1c
+.ti -1c
+.RI "MlBoolean \fBinitEnv\fP (int, void **)"
+.br
+.ti -1c
+.RI "int \fBmainLoop\fP (void)"
+.br
+.ti -1c
+.RI "MlBoolean \fBcleanupEnv\fP (void)"
+.br
+.ti -1c
+.RI "int \fBparseArgs\fP (int argc, char *argv[], \fBArgStruct\fP *args)"
+.br
+.ti -1c
+.RI "int \fBmain\fP (int argc, char **argv)"
+.br
+.in -1c
+.SS "Variables"
+
+.in +1c
+.ti -1c
+.RI "MleEventEntry \fBg_eventTable\fP []"
+.br
+.ti -1c
+.RI "int \fBg_numEvents\fP"
+.br
+.ti -1c
+.RI "const char * \fBusage_str\fP"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+
+.PP
+\fBAuthor\fP
+.RS 4
+Mark S\&. Millard 
+.RE
+.PP
+\fBDate\fP
+.RS 4
+February 18, 2020
+.RE
+.PP
+This file implements the HelloWorld title\&. 
+.SH "Typedef Documentation"
+.PP 
+.SS "typedef struct \fB_ArgStruct\fP \fBArgStruct\fP"
+
+.SS "typedef struct \fB_pattern\fP \fBPattern\fP"
+
+.SH "Function Documentation"
+.PP 
+.SS "MlBoolean cleanupEnv (void)\fR [extern]\fP"
+
+.SS "MlBoolean initEnv (int argc, void ** argv)\fR [extern]\fP"
+
+.SS "int main (int argc, char ** argv)"
+
+.SS "int mainLoop (void)\fR [extern]\fP"
+
+.SS "int parseArgs (int argc, char * argv[], \fBArgStruct\fP * args)"
+
+.SH "Variable Documentation"
+.PP 
+.SS "MleEventEntry g_eventTable[]\fR [extern]\fP"
+
+.SS "int g_numEvents\fR [extern]\fP"
+
+.SS "const char* usage_str"
+\fBInitial value:\fP.PP
+.nf
+= "\\
+Syntax:   helloWorld [\-v] <workprint>\\n\\
+\\n\\
+          \-v           Be verbose\\n\\
+          <workprint>  Digital Workprint for title\\n\\
+\\n\\
+Function: Execute the helloWorld Magic Lantern title\&.\\n\\
+\\n"
+.fi
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-titles from the source code\&.

@@ -1,0 +1,60 @@
+.TH "src/callback.cpp" 3 "Version 1.0.0" "mle-titles" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+src/callback.cpp
+.SH SYNOPSIS
+.br
+.PP
+\fR#include <iostream>\fP
+.br
+\fR#include <mle/mlAssert\&.h>\fP
+.br
+\fR#include <mle/MleScheduler\&.h>\fP
+.br
+\fR#include <mle/MleDirector\&.h>\fP
+.br
+\fR#include <mle/MleEventDispatcher\&.h>\fP
+.br
+\fR#include 'callback\&.h'\fP
+.br
+
+.SS "Functions"
+
+.in +1c
+.ti -1c
+.RI "int \fBmsgClose\fP (MleEvent event, void *callData, void *clientData)"
+.br
+.in -1c
+.SS "Variables"
+
+.in +1c
+.ti -1c
+.RI "MleEventEntry \fBg_eventTable\fP []"
+.br
+.ti -1c
+.RI "int \fBg_numEvents\fP = sizeof(\fBg_eventTable\fP) / sizeof(MleEventEntry)"
+.br
+.in -1c
+.SH "Function Documentation"
+.PP 
+.SS "int msgClose (MleEvent event, void * callData, void * clientData)"
+
+.SH "Variable Documentation"
+.PP 
+.SS "MleEventEntry g_eventTable[]"
+\fBInitial value:\fP.PP
+.nf
+=
+{
+    
+    
+    {NULLTITLE_CLOSE_EVENT,msgClose,(void *)g_theTitle,MLE_EVMGR_IMMEDIATE|MLE_EVMGR_ENABLED}
+}
+.fi
+
+.SS "int g_numEvents = sizeof(\fBg_eventTable\fP) / sizeof(MleEventEntry)"
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-titles from the source code\&.

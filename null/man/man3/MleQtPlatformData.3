@@ -1,0 +1,79 @@
+.TH "MleQtPlatformData" 3 "Version 1.0.0" "mle-titles" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleQtPlatformData \- Qt-specific platform data\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <mlPlatformData\&.h>\fP
+.PP
+Inherits MlePlatformData\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "void \fBsetKeyboardManager\fP (MlBoolean flag)"
+.br
+.ti -1c
+.RI "MlBoolean \fBhasKeyboardManager\fP ()"
+.br
+.ti -1c
+.RI "void \fBsetMouseManager\fP (MlBoolean flag)"
+.br
+.ti -1c
+.RI "MlBoolean \fBhasMouseManager\fP ()"
+.br
+.ti -1c
+.RI "void \fBsetJoystickManager\fP (MlBoolean flag)"
+.br
+.ti -1c
+.RI "MlBoolean \fBhasJoystickManager\fP ()"
+.br
+.in -1c
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "const char * \fBm_playprint\fP"
+.br
+.ti -1c
+.RI "int \fBm_defaultWinWidth\fP"
+.br
+.ti -1c
+.RI "int \fBm_defaultWinHeight\fP"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+Qt-specific platform data\&. 
+
+This data structure is the Qt-specific platform data used in the m_platformData slot of the MleDirector\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "MlBoolean MleQtPlatformData::hasJoystickManager ()\fR [inline]\fP"
+
+.SS "MlBoolean MleQtPlatformData::hasKeyboardManager ()\fR [inline]\fP"
+
+.SS "MlBoolean MleQtPlatformData::hasMouseManager ()\fR [inline]\fP"
+
+.SS "void MleQtPlatformData::setJoystickManager (MlBoolean flag)\fR [inline]\fP"
+
+.SS "void MleQtPlatformData::setKeyboardManager (MlBoolean flag)\fR [inline]\fP"
+
+.SS "void MleQtPlatformData::setMouseManager (MlBoolean flag)\fR [inline]\fP"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "int MleQtPlatformData::m_defaultWinHeight"
+
+.SS "int MleQtPlatformData::m_defaultWinWidth"
+
+.SS "const char* MleQtPlatformData::m_playprint"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-titles from the source code\&.

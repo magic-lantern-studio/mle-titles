@@ -1,0 +1,75 @@
+.TH "LabelWidgetRole" 3 "Version 1.0.0" "mle-titles" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+LabelWidgetRole
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <LabelWidgetRole\&.h>\fP
+.PP
+Inherits Mle3dRole\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBLabelWidgetRole\fP (MleActor *actor)"
+.br
+.ti -1c
+.RI "virtual \fB~LabelWidgetRole\fP (void)"
+.br
+.ti -1c
+.RI "void \fBlabelLocation\fP (MlVector2 &pos)"
+.br
+.ti -1c
+.RI "void \fBlabel\fP (const char *str)"
+.br
+.ti -1c
+.RI "virtual void \fBdraw\fP (void *data)"
+.br
+.ti -1c
+.RI "virtual void \fBsetAttribute\fP (const char *name, void *value)"
+.br
+.ti -1c
+.RI "virtual void * \fBgetAttribute\fP (const char *name0)"
+.br
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "MlVector2 \fBm_labelPosition\fP"
+.br
+.ti -1c
+.RI "char * \fBm_label\fP"
+.br
+.in -1c
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "LabelWidgetRole::LabelWidgetRole (MleActor * actor)"
+
+.SS "LabelWidgetRole::~LabelWidgetRole (void)\fR [virtual]\fP"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "void LabelWidgetRole::draw (void * data)\fR [virtual]\fP"
+
+.SS "void * LabelWidgetRole::getAttribute (const char * name0)\fR [virtual]\fP"
+
+.SS "void LabelWidgetRole::label (const char * str)"
+
+.SS "void LabelWidgetRole::labelLocation (MlVector2 & pos)"
+
+.SS "void LabelWidgetRole::setAttribute (const char * name, void * value)\fR [virtual]\fP"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "char* LabelWidgetRole::m_label\fR [protected]\fP"
+
+.SS "MlVector2 LabelWidgetRole::m_labelPosition\fR [protected]\fP"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-titles from the source code\&.

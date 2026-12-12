@@ -1,0 +1,94 @@
+.TH "CubeActor" 3 "Version 1.0.0" "mle-titles" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+CubeActor
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <CubeActor\&.h>\fP
+.PP
+Inherits MleActor\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBCubeActor\fP (void)"
+.br
+.ti -1c
+.RI "virtual \fB~CubeActor\fP (void)"
+.br
+.ti -1c
+.RI "virtual void \fBinit\fP (void)"
+.br
+.ti -1c
+.RI "virtual void \fBresolveEdit\fP (const char *property)"
+.br
+.ti -1c
+.RI "virtual void \fBsetPosition\fP (MlVector3 &pos)"
+.br
+.ti -1c
+.RI "virtual void \fBsetGeometry\fP (MleArray< float > &dimensions)"
+.br
+.ti -1c
+.RI "virtual void \fBsetColor\fP (MleArray< float > &rgb)"
+.br
+.in -1c
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static void \fBgetProperty\fP (MleObject *object, const char *name, unsigned char **value)"
+.br
+.ti -1c
+.RI "static void \fBsetProperty\fP (MleObject *object, const char *name, unsigned char *value)"
+.br
+.in -1c
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "MlVector3 \fBposition\fP"
+.br
+.ti -1c
+.RI "float * \fBgeometry\fP"
+.br
+.ti -1c
+.RI "float * \fBcolor\fP"
+.br
+.in -1c
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "CubeActor::CubeActor (void)"
+
+.SS "CubeActor::~CubeActor (void)\fR [virtual]\fP"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "void CubeActor::getProperty (MleObject * object, const char * name, unsigned char ** value)\fR [static]\fP"
+
+.SS "void CubeActor::init (void)\fR [virtual]\fP"
+
+.SS "void CubeActor::resolveEdit (const char * property)\fR [virtual]\fP"
+
+.SS "void CubeActor::setColor (MleArray< float > & rgb)\fR [virtual]\fP"
+
+.SS "void CubeActor::setGeometry (MleArray< float > & dimensions)\fR [virtual]\fP"
+
+.SS "void CubeActor::setPosition (MlVector3 & pos)\fR [virtual]\fP"
+
+.SS "void CubeActor::setProperty (MleObject * object, const char * name, unsigned char * value)\fR [static]\fP"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "float* CubeActor::color"
+
+.SS "float* CubeActor::geometry"
+
+.SS "MlVector3 CubeActor::position"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-titles from the source code\&.

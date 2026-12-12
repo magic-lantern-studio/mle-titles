@@ -1,0 +1,110 @@
+.TH "CubeRole" 3 "Version 1.0.0" "mle-titles" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+CubeRole
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <CubeRole\&.h>\fP
+.PP
+Inherits Mle3dRole\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBCubeRole\fP (MleActor *actor)"
+.br
+.ti -1c
+.RI "virtual \fB~CubeRole\fP (void)"
+.br
+.ti -1c
+.RI "virtual void \fBinit\fP (void)"
+.br
+.ti -1c
+.RI "void \fBcubePosition\fP (const MlVector3 &pos)"
+.br
+.ti -1c
+.RI "void \fBcubeGeometry\fP (const float width, const float height, const float depth)"
+.br
+.ti -1c
+.RI "void \fBcubeColor\fP (const float red, const float green, const float blue)"
+.br
+.ti -1c
+.RI "virtual void \fBdraw\fP (void *data)"
+.br
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "MlVector3 \fBm_position\fP"
+.br
+.ti -1c
+.RI "float \fBm_width\fP"
+.br
+.ti -1c
+.RI "float \fBm_height\fP"
+.br
+.ti -1c
+.RI "float \fBm_depth\fP"
+.br
+.ti -1c
+.RI "float \fBm_red\fP"
+.br
+.ti -1c
+.RI "float \fBm_green\fP"
+.br
+.ti -1c
+.RI "float \fBm_blue\fP"
+.br
+.ti -1c
+.RI "SoCube * \fBm_cube\fP"
+.br
+.ti -1c
+.RI "SoMaterial * \fBm_material\fP"
+.br
+.in -1c
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "CubeRole::CubeRole (MleActor * actor)"
+
+.SS "CubeRole::~CubeRole (void)\fR [virtual]\fP"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "void CubeRole::cubeColor (const float red, const float green, const float blue)"
+
+.SS "void CubeRole::cubeGeometry (const float width, const float height, const float depth)"
+
+.SS "void CubeRole::cubePosition (const MlVector3 & pos)"
+
+.SS "void CubeRole::draw (void * data)\fR [virtual]\fP"
+
+.SS "void CubeRole::init (void)\fR [virtual]\fP"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "float CubeRole::m_blue\fR [protected]\fP"
+
+.SS "SoCube* CubeRole::m_cube\fR [protected]\fP"
+
+.SS "float CubeRole::m_depth\fR [protected]\fP"
+
+.SS "float CubeRole::m_green\fR [protected]\fP"
+
+.SS "float CubeRole::m_height\fR [protected]\fP"
+
+.SS "SoMaterial* CubeRole::m_material\fR [protected]\fP"
+
+.SS "MlVector3 CubeRole::m_position\fR [protected]\fP"
+
+.SS "float CubeRole::m_red\fR [protected]\fP"
+
+.SS "float CubeRole::m_width\fR [protected]\fP"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-titles from the source code\&.

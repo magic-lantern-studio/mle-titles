@@ -1,0 +1,52 @@
+# Doxygen configuration common to the titles of the mle-titles API
+# pages. generate.sh adds <title>.cfg to it, sets TITLES_SRC (the Titles
+# directory of a checkout of the sources) and runs doxygen from the root of the
+# gh-pages branch.
+
+PROJECT_NAME           = "mle-titles"
+PROJECT_NUMBER         = 1.0.0
+
+# Document everything that the headers declare, whether it has a comment or not.
+EXTRACT_ALL            = YES
+JAVADOC_AUTOBRIEF      = YES
+
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+# MLE_DEBUG: include what only a Debug build declares. <title>.cfg adds the
+# definitions of its flavor.
+PREDEFINED             = __linux__ \
+                         __cplusplus \
+                         MLE_DEBUG \
+                         ML_FIXED_POINT=0 \
+                         MLE_SPINNERACTOR_API= \
+                         REHEARSAL_API= \
+                         SHAPEACTOR_API= \
+                         SHAPEROLE_API= \
+                         SHAPESET_API= \
+                         SPINNERACTOR_API= \
+                         WIDGETACTOR_API= \
+                         WIDGETROLE_API= \
+                         MLE_RUNTIME_API= \
+                         MLE_DWP_API= \
+                         "MLE_ACTOR_HEADER(c)=" \
+                         "MLE_ROLE_HEADER(c)=" \
+                         "MLE_SET_HEADER(c)=" \
+                         "MLE_STAGE_HEADER(c)=" \
+                         "MLE_ACTOR_PROPERTY(t,n,g,s)=t n;" \
+                         "MLE_ACTOR_ARRAY_PROPERTY(t,n,g,s)=t *n;"
+
+HTML_OUTPUT            = .
+GENERATE_HTML          = YES
+GENERATE_TREEVIEW      = YES
+SEARCHENGINE           = YES
+
+GENERATE_MAN           = YES
+MAN_OUTPUT             = man
+MAN_EXTENSION          = .3
+# A page for each function and member, such as "man InitEnv".
+MAN_LINKS              = YES
+
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+QUIET                  = YES

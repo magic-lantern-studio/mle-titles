@@ -1,0 +1,113 @@
+.TH "SpinnerActor" 3 "Version 1.0.0" "mle-titles" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+SpinnerActor
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <spinnera\&.h>\fP
+.PP
+Inherits MleActor\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBSpinnerActor\fP ()"
+.br
+.RI "Default constructor\&. "
+.ti -1c
+.RI "\fB~SpinnerActor\fP ()"
+.br
+.RI "Destructor\&. "
+.ti -1c
+.RI "void \fBinit\fP ()"
+.br
+.RI "Initialize the \fBSpinnerActor\fP\&. "
+.ti -1c
+.RI "void \fBupdate\fP ()"
+.br
+.ti -1c
+.RI "void \fBresolveEdit\fP (const char *property)"
+.br
+.in -1c
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static void \fBgetProperty\fP (MleObject *object, const char *name, unsigned char **value)"
+.br
+.ti -1c
+.RI "static void \fBsetProperty\fP (MleObject *object, const char *name, unsigned char *value)"
+.br
+.ti -1c
+.RI "static void \fBbehave\fP (\fBSpinnerActor\fP *spinner)"
+.br
+.in -1c
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "Mle3dTranslationProperty \fBposition\fP"
+.br
+.ti -1c
+.RI "Mle3dQuaternionRotationProperty \fBorientation\fP"
+.br
+.ti -1c
+.RI "Mle3dNonuniformScaleProperty \fBscale\fP"
+.br
+.ti -1c
+.RI "Mle3dModelProperty \fBmodel\fP"
+.br
+.ti -1c
+.RI "Mle3dTextureMapProperty \fBtexture\fP"
+.br
+.ti -1c
+.RI "Mle3dColorMapProperty \fBcolorMap\fP"
+.br
+.in -1c
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "SpinnerActor::SpinnerActor ()"
+
+.PP
+Default constructor\&. 
+.SS "SpinnerActor::~SpinnerActor ()"
+
+.PP
+Destructor\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "void SpinnerActor::behave (\fBSpinnerActor\fP * spinner)\fR [static]\fP"
+
+.SS "void SpinnerActor::getProperty (MleObject * object, const char * name, unsigned char ** value)\fR [static]\fP"
+
+.SS "void SpinnerActor::init ()"
+
+.PP
+Initialize the \fBSpinnerActor\fP\&. 
+.SS "void SpinnerActor::resolveEdit (const char * property)"
+
+.SS "void SpinnerActor::setProperty (MleObject * object, const char * name, unsigned char * value)\fR [static]\fP"
+
+.SS "void SpinnerActor::update ()"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "Mle3dColorMapProperty SpinnerActor::colorMap"
+
+.SS "Mle3dModelProperty SpinnerActor::model"
+
+.SS "Mle3dQuaternionRotationProperty SpinnerActor::orientation"
+
+.SS "Mle3dTranslationProperty SpinnerActor::position"
+
+.SS "Mle3dNonuniformScaleProperty SpinnerActor::scale"
+
+.SS "Mle3dTextureMapProperty SpinnerActor::texture"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-titles from the source code\&.
