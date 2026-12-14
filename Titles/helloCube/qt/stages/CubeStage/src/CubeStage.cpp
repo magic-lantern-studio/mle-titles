@@ -185,7 +185,10 @@ CubeStage::initPlatform(void)
 #endif /* __linux__ */
 
     // Provide users with the render area widget.
+    // A display without overlay planes has no overlay widget: give the normal one.
     data->m_widget = m_viewer->getOverlayWidget();
+    if (data->m_widget == NULL)
+        data->m_widget = m_viewer->getNormalWidget();
     MLE_ASSERT(data->m_widget);
 
     // Focus management.

@@ -1,48 +1,65 @@
-QT -= gui
+# The SpinnerActor of the mtea title, a rehearsal module for the Qt Runtime
+# Engine. Build and install the Magic Lantern core libraries and the Qt builds
+# of mle-core-mlert and mle-parts first.
 
 TEMPLATE = lib
+CONFIG += c++11 plugin no_plugin_name_prefix
+QT += widgets
+
+TARGET = SpinnerActor
+
 DEFINES += SPINNERACTOR_LIBRARY
 
-CONFIG += c++11
-
-INCLUDEPATH += $$PWD/../../../src \
-    /opt/MagicLantern/include
-
 # The following define makes your compiler emit warnings if you use
-# any Qt feature that has been marked deprecated (the exact warnings
+# any feature of Qt which has been marked as deprecated (the exact warnings
 # depend on your compiler). Please consult the documentation of the
 # deprecated API in order to know how to port your code away from it.
 DEFINES += QT_DEPRECATED_WARNINGS
 
 DEFINES += \
-    MLE_NOT_DLL \
+    MLE_QT \
     MLE_REHEARSAL \
-    MLE_DIGITAL_WORKPRINT
+    MLE_DIGITAL_WORKPRINT \
+    MLE_NOT_UTIL_DLL \
+    MLE_NOT_MATH_DLL \
+    MLE_NOT_DWP_DLL \
+    MLE_NOT_RUNTIME_DLL \
+    MLE_NOT_PROPERTY_DLL \
+    MLE_NOT_SPINNERACTOR_DLL
 
-# You can also make your code fail to compile if it uses deprecated APIs.
-# In order to do so, uncomment the following line.
-# You can also select to disable deprecated APIs only up to a certain version of Qt.
-#DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
+# The Debug module is named with a "d".
+CONFIG(debug, debug|release) {
+    TARGET = $${TARGET}d
+    DEFINES += MLE_DEBUG
+}
+
+# MLE_ROOT, /opt/MagicLantern if not set, has the headers of the other
+# libraries and takes the install.
+MLE_ROOT = $$(MLE_ROOT)
+isEmpty(MLE_ROOT): MLE_ROOT = /opt/MagicLantern
+
+SRC = $$PWD/../../../src
+
+INCLUDEPATH += $$SRC $$MLE_ROOT/include
 
 SOURCES += \
-    $$PWD/../../../src/spinnera.cxx
+    $$SRC/spinnera.cxx
 
 HEADERS += \
-    $$PWD/../../../src/SpinnerActor.h \
-    $$PWD/../../../src/spinnera.h
-
-WORKPRINTS = \
-    $$PWD/../../../src/SpinnerActor.wpd
+    $$SRC/spinnera.h
 
 macx {
     # Set the LFLAGS so that dynamic libraries behave like Linux DSOs.
     QMAKE_LFLAGS += -undefined suppress -flat_namespace
 }
 
-# Default rules for deployment.
+# Default rules for deployment, into MLE_ROOT. mtea.dwp includes the
+# workprints as $MLE_WORKPRINTS/Titles/mtea/src/SpinnerActor.wpd.
 unix {
-    target.path = /opt/MagicLantern/lib/mle/qt/rehearsal
-    workprints.path = /opt/MagicLantern/include/workprints/Titles/mtea/src
-    workprints.files = $$WORKPRINTS
+    target.path = $$MLE_ROOT/lib/rehearsal
+    headers.path = $$MLE_ROOT/include/mle
+    headers.files = $$HEADERS
+    workprints.path = $$MLE_ROOT/include/Titles/mtea/src
+    workprints.files = $$SRC/SpinnerActor.wpd $$SRC/SpinnerActor.wpa
+    INSTALLS += target headers workprints
 }
-!isEmpty(target.path): INSTALLS += target workprints
