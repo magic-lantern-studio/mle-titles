@@ -129,6 +129,11 @@ set(CUBE_LINKED CubeStage CubeSet CubeRole)
 set(PARTS_LINKED MleIvStage Mle3dSet Mle2dSet Mle3dRole Mle2dRole
   Mle3dColorMapMediaRef Mle3dTextureMapMediaRef Mle3dModelMediaRef)
 foreach(part ${CUBE_LINKED} ${PARTS_LINKED})
+  # When the parent project builds the cube modules, link with those.
+  if (TARGET ${part})
+    list(APPEND PARTS_LIBRARIES -L$<TARGET_FILE_DIR:${part}> -l:$<TARGET_FILE_NAME:${part}>)
+    continue()
+  endif()
   set(file ${part}${POSTFIX}.so)
   if (NOT EXISTS ${PARTS_LIB_DIR}/${file})
     if (part IN_LIST CUBE_LINKED)
@@ -157,6 +162,11 @@ add_compile_definitions(
 # (Coin, SoXt, FreeImage).
 # The headers of the cube stage, set and role are in helloCube/rehearsal/include.
 add_executable(helloCube src/helloCube.cpp src/title.cpp src/callback.cpp)
+foreach(part ${CUBE_LINKED})
+  if (TARGET ${part})
+    add_dependencies(helloCube ${part})
+  endif()
+endforeach()
 target_include_directories(helloCube PRIVATE src
   ${CMAKE_CURRENT_SOURCE_DIR}/../../../include $ENV{MLE_ROOT}/include
   ${COIN_INCLUDE_DIR} ${SOXT_INCLUDE_DIR} ${X11_INCLUDE_DIR})

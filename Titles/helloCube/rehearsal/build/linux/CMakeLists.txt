@@ -127,6 +127,13 @@ add_dependencies(CubeActor CubeRole)
 target_link_options(CubeActor PRIVATE LINKER:--no-as-needed "-L$<TARGET_FILE_DIR:CubeRole>" "-l:$<TARGET_FILE_NAME:CubeRole>")
 set_target_properties(CubeActor PROPERTIES BUILD_RPATH "\$ORIGIN" INSTALL_RPATH "\$ORIGIN")
 
+# The title program, in HelloCube. It is also a project of its own (as
+# Makefile.titles builds it), which uses the installed cube modules.
+option(HELLOCUBE_BUILD_PROGRAM "Build the HelloCube program too" ON)
+if (HELLOCUBE_BUILD_PROGRAM)
+  add_subdirectory(HelloCube)
+endif()
+
 # Uninstall libraries
 add_custom_target("uninstall" COMMENT "Uninstall installed files")
 add_custom_command(
